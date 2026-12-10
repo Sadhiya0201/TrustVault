@@ -1,0 +1,17 @@
+﻿node_modules/
+.env
+.env.*
+!.env.example
+
+# Private documents must never enter Git
+server/private-storage/*
+!server/private-storage/.gitkeep
+
+# Build and test output
+dist/
+coverage/
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
