@@ -10,6 +10,7 @@ import connectPgSimple from "connect-pg-simple";
 import pool from "./db.js";
 import authRoutes from "./routes/authRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
+import documentRoutes from "./routes/documentRoutes.js";
 
 dotenv.config();
 
@@ -84,8 +85,8 @@ app.post("/api/auth/login", loginLimiter);
 // 8. Authentication routes.
 app.use("/api/auth", authRoutes);
 
-// 9. Private document upload route.
-// Authentication is checked inside the upload router before Multer.
+// 9. Private document routes.
+app.use("/api/documents", documentRoutes);
 app.use("/api/documents", uploadRoutes);
 
 // 10. Start the server.

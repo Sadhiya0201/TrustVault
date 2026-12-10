@@ -311,4 +311,29 @@ The backend upload feature was implemented using Multer and an authenticated Exp
 
 **Remaining work and limitations:**
 
-These were manual local tests, not an automated security test suite. Path traversal testing, malware scanning, image-upload testing, production storage permissions, and automated tests remain outstanding. Document download and sharing functionality have not yet been implemented.
+These were manual local tests, not an automated security test suite. Path traversal testing, malware scanning, image-upload testing, production storage permissions, and automated tests remain outstanding. Document listing and download functionality has since been implemented and manually tested. Document sharing and revocation have not yet been implemented.
+---
+
+## Document Listing and Download Feature
+
+**Development interaction summary (paraphrased, not a verbatim prompt):**
+
+I asked for help implementing authenticated document listing and downloading in the existing TrustVault backend. The routes needed to restrict access to the document owner, use private storage, avoid exposing unrelated documents, and record relevant audit events.
+
+**AI Response Summary:**
+
+The backend was updated with authenticated document listing and download routes. The listing returns safe metadata for documents belonging to the logged-in user. The download route checks the document ID together with the owner ID, validates the stored file path and file size, records a download audit event, and streams the file.
+
+**Verification performed:**
+
+- JavaScript syntax checks passed for the document route and server entry point.
+- Unauthenticated document listing returned HTTP 401.
+- Unauthenticated document download returned HTTP 401.
+- Authenticated listing returned the user's test document.
+- Authenticated download succeeded; the downloaded file was 141 bytes.
+- PostgreSQL audit records for document listing and download were inspected.
+- Downloading a nonexistent document ID returned HTTP 404.
+
+**Remaining work and limitations:**
+
+These were manual local tests, not an automated test suite. A separate-account attempt to download another user's document has not yet been performed. The download route checks the stored file's existence and size but does not recompute its SHA-256 hash before streaming. Document sharing, revocation, automated tests, and production security review remain outstanding.

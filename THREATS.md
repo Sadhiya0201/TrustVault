@@ -68,7 +68,7 @@ Private documents or their metadata could be exposed to unauthorized users.
 - Repeat using a direct API request and a changed document ID or storage key.
 - Confirm that access is denied and no document content or sensitive metadata is returned.
 
-**Implementation status:** Document authorization and file access routes have not yet been demonstrated as implemented and verified. Treat this control as pending until the tests above pass.
+**Implementation status:** Authenticated document listing and owner-filtered downloads are implemented. The owner's listing and download were manually tested, and unauthenticated requests were rejected. A separate-account attempt to access another user's document has not yet been tested, so cross-user authorization remains unverified.
 
 ### Threat 2: Access Remaining After Revocation
 
@@ -463,8 +463,8 @@ The following table reflects the implementation and manual test evidence availab
 | Database least privilege       | Restricted application role and table grants inspected                             | Recheck grants after schema changes                            |
 | Audit append-only controls     | `UPDATE`, `DELETE`, and `TRUNCATE` rejection tested                                | Add trigger definitions to version-controlled migration files  |
 | Audit hash chain               | Existing test records passed the verifier                                          | Add automated tampering and concurrency tests                  |
-| Document authorization         | Not yet verified                                                                   | Implement and test owner and recipient access checks           |
-| View/download permissions      | Not yet verified                                                                   | Implement and test direct API bypass attempts                  |
+| Document authorization         | Owner-filtered listing and download queries implemented; own-document access tested; cross-user denial not tested | Test access to another user's document using a separate account; implement sharing authorization if required |
+| View/download permissions      | Unauthenticated listing and download returned 401; authenticated listing/download succeeded; nonexistent ID returned 404; view/download audit entries verified | Test cross-user direct API access and add automated tests |
 | Immediate revocation           | Not yet verified                                                                   | Implement and test access after revocation                     |
 | File-upload security           | Authenticated PDF upload and rejection cases manually tested; private storage and database audit record verified | Add automated tests, path traversal tests, malware scanning review, and production storage checks |
 | CSRF protection                | Not yet verified                                                                   | Select, implement, and test a CSRF defense                     |
