@@ -2,17 +2,18 @@
 import express from "express";
 import dotenv from "dotenv";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import cors from "cors";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 
 import pool from "./db.js";
 import authRoutes from "./routes/authRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
 
 dotenv.config();
 
-// Validate required environment variables
+// Validate required environment variables.
 if (!process.env.SESSION_SECRET) {
   throw new Error(
     "SESSION_SECRET is missing from the environment variables."
@@ -22,10 +23,10 @@ if (!process.env.SESSION_SECRET) {
 const app = express();
 const PgSession = connectPgSimple(session);
 
-// 1. Security headers
+// 1. Security headers.
 app.use(helmet());
 
-// 2. Frontend communication
+// 2. Frontend communication.
 app.use(
   cors({
     origin: "http://localhost:5173",
@@ -33,10 +34,10 @@ app.use(
   })
 );
 
-// 3. Parse JSON request bodies
+// 3. Parse JSON request bodies.
 app.use(express.json({ limit: "10kb" }));
 
-// 4. Login rate limiter
+// 4. Login rate limiter.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
@@ -48,7 +49,7 @@ const loginLimiter = rateLimit({
   },
 });
 
-// 5. PostgreSQL-backed session storage
+// 5. PostgreSQL-backed session storage.
 app.use(
   session({
     store: new PgSession({
@@ -69,7 +70,7 @@ app.use(
   })
 );
 
-// 6. Health-check route
+// 6. Health-check route.
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     status: "success",
@@ -77,13 +78,17 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// 7. Apply rate limiting specifically to login POST requests
+// 7. Apply rate limiting to login POST requests.
 app.post("/api/auth/login", loginLimiter);
 
-// 8. Authentication routes
+// 8. Authentication routes.
 app.use("/api/auth", authRoutes);
 
-// 9. Start the server
+// 9. Private document upload route.
+// Authentication is checked inside the upload router before Multer.
+app.use("/api/documents", uploadRoutes);
+
+// 10. Start the server.
 const PORT = Number(process.env.PORT) || 5000;
 
 app.listen(PORT, () => {

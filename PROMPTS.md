@@ -286,3 +286,29 @@ THREATS.md should evolve with the application's security implementation and test
 - Make the final technical decision based on evidence and understanding.
 - Do not fabricate prompts, AI responses, test results, or Git history.
 - Document actual development interactions and outcomes honestly.
+
+---
+
+## Document Upload Feature
+
+**Development interaction summary (paraphrased, not a verbatim prompt):**
+
+I worked with the AI to implement document uploads in the existing TrustVault backend. The implementation needed authentication, file-type validation, file-size restrictions, private storage, database metadata, and audit logging. I also wanted to test the feature and verify its security behavior rather than assume the code worked.
+
+**AI Response Summary:**
+
+The backend upload feature was implemented using Multer and an authenticated Express route. It accepts PDF, JPEG, and PNG files, enforces a 10 MB limit, checks file signatures and filename extensions, generates server-controlled storage names, stores files outside the public frontend directory, records metadata in PostgreSQL, and adds an upload audit event.
+
+**Verification performed:**
+
+- Authenticated PDF upload returned HTTP 201.
+- The uploaded file was found in private storage.
+- PostgreSQL document metadata and the corresponding audit event were verified.
+- Unauthenticated upload returned HTTP 401.
+- Invalid file content and MIME-type or extension mismatches returned HTTP 415.
+- An oversized upload returned HTTP 413.
+- Relevant JavaScript syntax checks passed.
+
+**Remaining work and limitations:**
+
+These were manual local tests, not an automated security test suite. Path traversal testing, malware scanning, image-upload testing, production storage permissions, and automated tests remain outstanding. Document download and sharing functionality have not yet been implemented.

@@ -249,7 +249,18 @@ The application could expose users to malicious files, resource exhaustion, path
 - Confirm uploaded content cannot be accessed through an unprotected public path.
 - Confirm rejected uploads do not leave unintended files or database records.
 
-**Implementation status:** File upload security has not yet been demonstrated as implemented and verified.
+**Current evidence:** A PDF upload was successfully tested with an authenticated account and returned HTTP 201. The backend accepts PDF, JPEG, and PNG MIME types, enforces a 10 MB limit and one-file limit, checks file signatures against declared MIME types, checks filename extensions, sanitizes filenames, and generates server-controlled storage keys. Uploaded files are stored in `server/private-storage`, outside the public frontend directory.
+
+Manual negative tests produced the expected responses:
+- Unauthenticated upload: HTTP 401.
+- Fake text content disguised as a PDF: HTTP 415.
+- PDF content declared as PNG: HTTP 415.
+- PDF content with a misleading PNG extension: HTTP 415.
+- Upload exceeding 10 MB: HTTP 413.
+
+The successful upload was verified in PostgreSQL. Its document metadata, SHA-256 hash, and corresponding audit event were recorded. The stored file was also confirmed in the private storage directory. The storage directory is excluded from Git.
+
+**Limitations:** These are local manual tests, not an automated upload security suite. Path traversal attempts, image uploads, malware scanning, and production filesystem permissions have not been independently verified. No document download or sharing endpoint has been completed. Database and filesystem operations cannot form one fully atomic transaction; cleanup after a failed database operation is best-effort.
 
 ### Threat 8: SQL Injection
 
@@ -455,7 +466,7 @@ The following table reflects the implementation and manual test evidence availab
 | Document authorization         | Not yet verified                                                                   | Implement and test owner and recipient access checks           |
 | View/download permissions      | Not yet verified                                                                   | Implement and test direct API bypass attempts                  |
 | Immediate revocation           | Not yet verified                                                                   | Implement and test access after revocation                     |
-| File-upload security           | Not yet verified                                                                   | Implement and test upload restrictions and private storage     |
+| File-upload security           | Authenticated PDF upload and rejection cases manually tested; private storage and database audit record verified | Add automated tests, path traversal tests, malware scanning review, and production storage checks |
 | CSRF protection                | Not yet verified                                                                   | Select, implement, and test a CSRF defense                     |
 | Business-action audit coverage | Standalone audit insertion tested                                                  | Integrate audit writes transactionally into business workflows |
 
