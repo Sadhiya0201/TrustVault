@@ -1,22 +1,18 @@
-
-import express from "express";
+﻿import express from "express";
 import multer from "multer";
 import crypto from "node:crypto";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
 
 import pool from "../db.js";
 import requireAuth from "../middleware/requireAuth.js";
 import upload from "../middleware/uploadDocument.js";
 import { appendAudit } from "../services/auditService.js";
+import {
+  uploadStoredDocument,
+  removeStoredDocument,
+} from "../services/supabaseStorage.js";
 
 const router = express.Router();
-
-const storageDirectory = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../private-storage"
-);
 
 const allowedTypes = {
   "application/pdf": {
@@ -155,34 +151,27 @@ router.post(
     const storageKey =
       `${crypto.randomUUID()}${typeConfig.extension}`;
 
-    const storagePath = path.resolve(
-      storageDirectory,
-      storageKey
-    );
-
     const sha256Hash = crypto
       .createHash("sha256")
       .update(file.buffer)
       .digest("hex");
 
-    let fileWritten = false;
+    let fileUploaded = false;
     let transactionStarted = false;
     let transactionCommitted = false;
     let client;
 
     try {
-      await mkdir(storageDirectory, {
-        recursive: true,
-        mode: 0o700,
-      });
+      // Store the file in the private Supabase Storage bucket.
+      await uploadStoredDocument(
+        storageKey,
+        file.buffer,
+        detectedMimeType
+      );
 
-      await writeFile(storagePath, file.buffer, {
-        flag: "wx",
-        mode: 0o600,
-      });
+      fileUploaded = true;
 
-      fileWritten = true;
-
+      // Save document metadata and its audit entry together.
       client = await pool.connect();
 
       await client.query("BEGIN");
@@ -253,12 +242,13 @@ router.post(
         }
       }
 
-      if (fileWritten && !transactionCommitted) {
+      // Remove the Supabase object if the database operation failed.
+      if (fileUploaded && !transactionCommitted) {
         try {
-          await unlink(storagePath);
+          await removeStoredDocument(storageKey);
         } catch (cleanupError) {
           console.error(
-            "Uploaded file cleanup error:",
+            "Supabase uploaded file cleanup error:",
             cleanupError.message
           );
         }

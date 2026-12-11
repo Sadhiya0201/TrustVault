@@ -1,20 +1,16 @@
 
 import express from "express";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { readFile } from "node:fs/promises";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 import pool from "../db.js";
 import requireAuth from "../middleware/requireAuth.js";
 import { appendAudit } from "../services/auditService.js";
+import {
+  downloadStoredDocument,
+} from "../services/supabaseStorage.js";
 
 const router = express.Router();
-
-const storageDirectory = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../private-storage"
-);
 
 const allowedTypes = {
   "application/pdf": ".pdf",
@@ -52,6 +48,18 @@ function verifyFileIntegrity(fileBuffer, recordedSize, recordedHash) {
   const expectedHashBuffer = Buffer.from(expectedHash, "hex");
 
   return timingSafeEqual(actualHash, expectedHashBuffer);
+}
+
+async function retrieveStoredDocument(storageKey) {
+  try {
+    return await downloadStoredDocument(storageKey);
+  } catch (error) {
+    if (error.code === "STORAGE_OBJECT_NOT_FOUND") {
+      return null;
+    }
+
+    throw error;
+  }
 }
 
 // List documents owned by the authenticated user.
@@ -517,31 +525,13 @@ router.get("/:id/view", requireAuth, async (req, res) => {
       });
     }
 
-    const storagePath = path.resolve(
-      storageDirectory,
-      document.storage_key
-    );
+    const fileBuffer = await retrieveStoredDocument(document.storage_key);
 
-    if (path.dirname(storagePath) !== storageDirectory) {
-      return res.status(500).json({
+    if (!fileBuffer) {
+      return res.status(404).json({
         status: "error",
-        message: "Document storage path is invalid.",
+        message: "Document file is not available.",
       });
-    }
-
-    let fileBuffer;
-
-    try {
-      fileBuffer = await readFile(storagePath);
-    } catch (error) {
-      if (error.code === "ENOENT") {
-        return res.status(404).json({
-          status: "error",
-          message: "Document file is not available.",
-        });
-      }
-
-      throw error;
     }
 
     if (
@@ -687,31 +677,13 @@ router.get("/:id/download", requireAuth, async (req, res) => {
       });
     }
 
-    const storagePath = path.resolve(
-      storageDirectory,
-      document.storage_key
-    );
+    const fileBuffer = await retrieveStoredDocument(document.storage_key);
 
-    if (path.dirname(storagePath) !== storageDirectory) {
-      return res.status(500).json({
+    if (!fileBuffer) {
+      return res.status(404).json({
         status: "error",
-        message: "Document storage path is invalid.",
+        message: "Document file is not available.",
       });
-    }
-
-    let fileBuffer;
-
-    try {
-      fileBuffer = await readFile(storagePath);
-    } catch (error) {
-      if (error.code === "ENOENT") {
-        return res.status(404).json({
-          status: "error",
-          message: "Document file is not available.",
-        });
-      }
-
-      throw error;
     }
 
     if (
