@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import "./AdminDashboard.css";
 
-const API = "http://localhost:5000/api";
+const API = "/api";
 
 async function adminRequest(endpoint, options = {}) {
   const response = await fetch(`${API}${endpoint}`, {
@@ -1332,3 +1332,4 @@ function AdminDashboard({ user, onLogout }) {
 }
 
 export default AdminDashboard;
+
