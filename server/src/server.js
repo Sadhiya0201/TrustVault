@@ -24,6 +24,9 @@ if (!process.env.SESSION_SECRET) {
 const app = express();
 const PgSession = connectPgSimple(session);
 
+// Trust Render's reverse proxy for secure production cookies.
+app.set("trust proxy", 1);
+
 app.use(helmet());
 
 app.use(
