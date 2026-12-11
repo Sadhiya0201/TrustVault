@@ -1,339 +1,387 @@
-# TrustVault - AI Prompt Engineering and Development Log
+# TrustVault – AI Prompts and Development Process
 
-## Project Overview
+## 1. Initial Application Planning
 
-TrustVault is a secure document-sharing application designed to protect private documents through authentication, permission-based access, document sharing, immediate access revocation, and audit logging.
+**Role:**
 
-I use AI as a development assistant, technical mentor, debugging assistant, and security reviewer throughout the development of TrustVault.
+Act as an experienced full-stack developer with knowledge of React.js, JavaScript, CSS, Node.js, Express.js, PostgreSQL, and web application security.
 
-My goal is not simply to generate code. I want to understand the implementation, modify my existing repository correctly, identify security weaknesses, and independently verify that each feature works as expected.
+**Action:**
 
-## Prompt Engineering Methodology
+Understand the requirements first and guide me through the development process in small, manageable steps.
 
-I structure my prompts using five important elements to communicate my requirements clearly and receive relevant, verifiable assistance.
+**Task:**
 
-1. **Role:** Define who the AI should act as, such as a senior full-stack developer, security engineer, or technical mentor.
-2. **Action:** Specify what I expect the AI to do, such as analyze, design, implement, explain, debug, review, or test.
-3. **Task:** Describe the specific feature, problem, or development activity that needs to be completed.
-4. **Context:** Provide the necessary background, including the existing repository, project architecture, technologies, current code, and constraints.
-5. **Evaluation:** Explain how the proposed solution should be assessed, cross-checked, and verified for correctness, security, and completeness.
+Help me build TrustVault, a secure document management and sharing application. It should support user registration and login, document uploads, document viewing and downloading, document sharing, permission management, an administrator dashboard, support tickets, and audit logging.
 
-I use these elements together when preparing development prompts. This helps me move beyond vague instructions and encourages a more structured approach to AI-assisted software development.
+**Context:**
 
-**My verification principle:** AI-generated code is a proposed solution, not proof of correctness. I review the implementation, consult official documentation, compare independent technical reviews where appropriate, run tests, inspect the results, and make my own technical decision.
+I am developing this application for a hackathon. I am still learning full-stack development, so I need explanations in simple language. I want to understand how the frontend, backend, database, and security features work together.
 
-## Selected Technology Stack
+**Evaluation:**
 
-- **Frontend:** React.js
-- **Programming Language:** JavaScript
-- **Styling:** CSS
-- **Backend Runtime:** Node.js
-- **Backend Framework:** Express.js
-- **Database:** PostgreSQL
-- **Password Hashing:** bcrypt
-- **Authentication and Sessions:** express-session
-- **Session Storage:** connect-pg-simple
-- **File Upload Handling:** Multer
-- **Security Headers:** Helmet
-- **Rate Limiting:** express-rate-limit
-- **Environment Configuration:** dotenv
-- **Containerization:** Docker
-- **Version Control:** Git and GitHub
+- Explain the development approach before writing code.
+- Explain the responsibilities of each technology.
+- Organize development feature by feature.
+- Wait for me to check each step before proceeding.
+- Do not generate the entire application at once.
+
+**How I used the response:**
+
+I used the initial guidance to understand the application requirements and organize the development work before implementing individual features.
 
 ---
 
-## 1. Defining the Project Development Approach
+## 2. Selecting and Understanding the Technology Stack
 
-**Prompt:**
+**My prompt:**
 
-I want you to follow a structured five-element approach when assisting me with TrustVault:
+Help me finalize a suitable technology stack for TrustVault. Explain the purpose of each technology, why it is needed, what alternatives are available, and how the selected technologies will work together. I want to understand the choices before starting implementation.
 
-**Role:** Act as a senior full-stack developer, security engineer, and technical mentor.
+**How I refined the request:**
 
-**Action:** Help me understand, analyze, design, develop, debug, review, and test the application.
+I asked for explanations of the suggested technologies instead of accepting a technology choice without understanding it. I wanted the stack to be suitable for a secure full-stack web application and manageable for my current experience.
 
-**Task:** Guide me in building a secure document-sharing application called TrustVault, covering its functionality and security requirements.
+**Development outcome:**
 
-**Context:** I am a beginner in several backend technologies. The project uses JavaScript, React.js, Node.js, Express.js, and PostgreSQL. I want to develop it incrementally while working with my existing repository.
+The selected stack includes:
 
-**Evaluation:** Consider correctness, security, maintainability, performance, and suitability. Explain how I can verify the implementation. Do not claim that something works or is secure unless it has been properly tested.
+- React.js for the frontend.
+- JavaScript and CSS for application logic and styling.
+- Node.js for the backend runtime.
+- Express.js for API development.
+- PostgreSQL for persistent data storage.
 
-Explain concepts in simple language without skipping important technical details. Guide me step by step and do not overwhelm me with the entire application at once.
-
-**AI Response Summary:**
-
-I will guide the development of TrustVault incrementally, explaining the purpose of each component and the technologies involved. I will distinguish between proposed solutions, implemented features, and verified results.
-
----
-
-## 2. Choosing an Adaptable and Efficient Technology Stack
-
-**Prompt:**
-
-I want to choose a technology stack for TrustVault that is secure, adaptable, portable, and efficient. Compare suitable frontend, backend, and database technologies. Consider JavaScript-based development, Python frameworks, React, Flutter, PostgreSQL, and MongoDB.
-
-Explain the advantages and disadvantages of the alternatives, especially in terms of maintainability, resource efficiency, portability, and security. Recommend a practical stack that I can understand and develop reliably.
-
-**AI Response Summary:**
-
-The technology selection should consider the application's requirements rather than choosing tools only because they are popular. A JavaScript-based stack is a practical option because JavaScript can be used across the frontend and backend. PostgreSQL is suitable for managing related records such as users, documents, permissions, and audit events.
+Additional packages support authentication, sessions, file uploads, and application security.
 
 ---
 
-## 3. Finalizing the JavaScript-Based Architecture
+## 3. Planning the Project Structure
 
-**Prompt:**
+**My prompt:**
 
-I want to use React.js for the frontend, JavaScript and CSS for the interface, Node.js and Express.js for the backend, and PostgreSQL for the database.
+Help me organize TrustVault into separate frontend and backend folders. Explain which files and folders are required, what each one does, and how the frontend communicates with the backend.
 
-Explain how these technologies will communicate with each other in TrustVault. Also explain why this architecture is appropriate for the project and compare it with using Python or Flutter. Keep the explanation practical and beginner-friendly.
+**How I refined the request:**
 
-**AI Response Summary:**
+I asked for explanations of individual files instead of receiving only a folder structure. I wanted to understand where components, routes, middleware, services, and database configuration should be placed.
 
-React.js provides the user interface, while JavaScript handles frontend interactions. The React application communicates with backend APIs through HTTP requests. Node.js runs the backend JavaScript code, Express.js handles API routes and middleware, and PostgreSQL stores structured application data.
+**Development outcome:**
 
----
-
-## 4. Understanding the Purpose of Every Technology
-
-**Prompt:**
-
-I want to understand every technology selected for TrustVault individually. For each one, explain what it is, why the project needs it, what responsibility it performs, why it was selected, and what alternatives are available.
-
-I do not want to install packages without understanding their actual purpose. Explain how the technologies work together in the application.
-
-**AI Response Summary:**
-
-Each technology has a defined responsibility. React.js handles the interface, Node.js runs server-side JavaScript, Express.js manages backend routes, and PostgreSQL stores structured data. bcrypt supports password hashing, express-session manages authentication sessions, and connect-pg-simple stores sessions in PostgreSQL. Other packages support file uploads, security headers, rate limiting, and environment configuration.
+The application was organized into separate `client` and `server` directories. The frontend contains React components and styling, while the backend contains API routes, middleware, services, and database configuration.
 
 ---
 
-## 5. Developing the Application Step by Step
+## 4. Understanding Technologies and Packages
 
-**Prompt:**
+**My prompt:**
 
-I want to develop TrustVault one manageable feature at a time. For every feature, explain why it is needed, which technologies are involved, how the workflow operates, which files need to be created or modified, and how the code works.
+Explain every technology and package used in TrustVault individually. Tell me what it does, why it is needed, how it works, and how it connects with the other parts of the application. Use beginner-friendly explanations.
 
-After implementing a feature, help me review the result and test it before moving to the next step. Give me one practical next step at a time.
+**How I refined the request:**
 
-**AI Response Summary:**
+When a technical explanation was unclear, I asked for simpler explanations and practical examples related to the actual application.
 
-The application should be developed incrementally. Each feature should have a clear purpose, a defined implementation, and appropriate verification. Security-sensitive functionality must be checked on the backend. After implementing a feature, review the changed files, understand the important code paths, and run relevant tests.
+**Development approach:**
 
----
-
-## 6. Working With My Existing GitHub Repository
-
-**Prompt:**
-
-I am developing TrustVault in an existing local GitHub repository. Before suggesting changes, understand the existing project structure, technologies, files, and implementation.
-
-I do not want you to unnecessarily recreate the project, replace the architecture, or introduce unrelated files. Help me modify the existing repository while preserving working functionality.
-
-When an existing file needs modification, provide the complete updated file so I can replace its contents. Explain what changed and why. Do not assume that a file or feature exists unless I have shown you the actual code.
-
-**AI Response Summary:**
-
-I will work with the existing repository structure and inspect relevant files before proposing modifications. I will preserve existing functionality where possible, provide complete replacement files when changes are needed, and explain the purpose of the modifications.
+I used these explanations to understand the purpose of packages before working with their implementation.
 
 ---
 
-## 7. Asking AI to Implement a Specific Feature
+## 5. Developing One Feature at a Time
 
-**Prompt:**
+**My prompt:**
 
-I want to implement the next feature in TrustVault. First, explain the feature's purpose and its expected workflow. Identify the existing files that need to be modified and any new files that are genuinely necessary.
+Help me implement TrustVault one feature at a time. Before changing code, explain what we are implementing, which files are involved, and how the feature will work. Wait for me to check each step before proceeding.
 
-Then provide an implementation that fits the existing architecture. Consider input validation, authentication, authorization, database operations, error handling, and security implications.
+**How I refined the request:**
 
-Do not skip important implementation details. After providing the code, explain how I should test the feature and what results I should expect.
+I requested smaller steps whenever the implementation involved multiple files or unfamiliar concepts. I also asked the assistant not to assume that a command or code change worked without checking my actual output.
 
-**AI Response Summary:**
+**Development approach:**
 
-The implementation should follow the existing application architecture. The backend should validate incoming data, enforce authorization, perform the required database operations, handle errors safely, and provide appropriate responses. The feature should be tested through relevant success and failure scenarios.
-
----
-
-## 8. Asking AI to Explain Code and Technologies
-
-**Prompt:**
-
-I want to understand the code you have provided before moving forward. Explain it from the beginning in simple language, including the purpose of each import, function, variable, database query, middleware, and important condition.
-
-Show me how the different parts communicate with each other. Explain technical terms using practical examples from TrustVault.
-
-Assume I am still learning JavaScript, Node.js, Express.js, and PostgreSQL. Do not skip steps or assume that I already understand a concept.
-
-**AI Response Summary:**
-
-I will explain the code in manageable sections, describe the purpose of important statements, and connect each part to the overall application workflow. I will also explain relevant technical concepts using TrustVault examples.
+I followed an incremental workflow rather than trying to build the complete application in one response.
 
 ---
 
-## 9. Debugging Errors Using Actual Terminal Output
+## 6. Continuing Development in the Existing GitHub Repository
 
-**Prompt:**
+**My prompt:**
 
-I encountered an error while working on TrustVault. I will share the actual terminal output, error message, or relevant file contents.
+Continue development in my existing TrustVault GitHub repository. First understand the current project structure and existing code. Do not create another project or unnecessarily remove working functionality.
 
-Help me identify the likely cause instead of guessing. Explain what the error means, why it occurred, and how to correct it without unnecessarily changing unrelated code.
+**How I refined the request:**
 
-Give me one step at a time. Wait for my command output before proceeding to the next debugging step.
+I provided existing files and terminal output when needed. I asked for changes to fit the current repository rather than receiving unrelated sample projects.
 
-**AI Response Summary:**
+**Development outcome:**
 
-I will use the provided error output and relevant source code to investigate the issue. I will distinguish confirmed causes from possible causes and guide the debugging process through small, verifiable steps.
+Development continued within the existing repository:
 
----
+[TrustVault GitHub Repository](https://github.com/Sadhiya0201/TrustVault)
 
-## 10. Independently Verifying AI-Generated Code
-
-**Prompt:**
-
-I do not want to trust AI-generated code blindly, especially for a security-focused application like TrustVault.
-
-Whenever you suggest code, help me understand how I can independently verify that it is correct. Explain the assumptions behind the implementation, identify possible weaknesses, and suggest ways to cross-check the solution.
-
-Where appropriate, I want to compare the proposed implementation with official documentation and independently ask another AI model to review the same requirement. Explain how to compare different answers, identify disagreements, and investigate which approach is actually correct.
-
-Help me verify the implementation through:
-
-- Reviewing the code and understanding its logic.
-- Checking official documentation and relevant technical standards.
-- Comparing independent technical reviews.
-- Running syntax checks and relevant automated or manual tests.
-- Testing valid, invalid, unauthorized, and boundary-case scenarios.
-- Inspecting database records and application responses.
-- Checking that previously working functionality has not broken.
-
-Do not treat agreement between AI models as proof. Explain the evidence I should collect and help me reach my own technical conclusion before accepting the implementation.
-
-**AI Response Summary:**
-
-AI-generated code should be treated as a proposed solution rather than automatically trusted. Independent verification should combine code inspection, official documentation, security reasoning, and practical testing.
-
-When different AI models suggest different implementations, compare their assumptions, technical explanations, and supporting evidence. Investigate disagreements instead of selecting the answer that sounds most convincing.
-
-The final decision should be based on whether the implementation satisfies the requirements and behaves correctly under relevant tests. Record what was tested, what passed, what failed, and what remains unverified.
+Git was used to track changes and maintain the development history.
 
 ---
 
-## 11. Reviewing Security and Testing Features
+## 7. Updating Existing Code Files
 
-**Prompt:**
+**My prompt:**
 
-I want you to review the security of the feature I have implemented in TrustVault. Think about how an attacker might misuse the API, modify requests, guess identifiers, bypass permissions, or access information without authorization.
+Before modifying an existing file, understand its complete contents. Give me the complete updated file so I can replace the old one. Explain what changed, why it changed, and how existing functionality is preserved.
 
-Identify weaknesses and explain their possible impact. Suggest practical mitigations and tests.
+**How I refined the request:**
 
-Do not mark a security requirement as passed merely because the code appears correct. Help me verify it using actual test results.
+I specifically requested complete file replacements instead of disconnected code snippets. This made it easier for me to apply changes without accidentally placing code in the wrong location.
 
-**AI Response Summary:**
+**Development approach:**
 
-Security reviews should examine both expected and unauthorized workflows. The implementation should be tested using different accounts, permissions, and direct API requests. Findings should distinguish between identified risks, implemented mitigations, and verified security behavior.
-
----
-
-## 12. Reviewing Git Changes and Preparing Meaningful Commits
-
-**Prompt:**
-
-I want to maintain a clear and honest Git history for TrustVault. Review the actual changes in my repository and help me group related files into meaningful commits.
-
-Explain what each commit represents and suggest an appropriate commit message. Do not invent development dates, pretend that work happened earlier, or create artificial commits just to increase the commit count.
-
-Before I commit or push, help me check the changes and ensure that private files, credentials, and environment secrets are not included.
-
-**AI Response Summary:**
-
-Git commits should represent meaningful changes to the application. Related files can be grouped by feature or responsibility. Before committing, review the diff, check ignored files and secrets, and ensure the commit message accurately describes the work performed.
+I used the updated files to modify the existing application while checking for errors after each change.
 
 ---
 
-## 13. Preparing Security and Development Documentation
+## 8. Understanding Code Line by Line
 
-**Prompt:**
+**My prompt:**
 
-Help me maintain two documentation files: THREATS.md and PROMPTS.md.
+Explain this code line by line in simple language. Explain the imports, variables, functions, conditions, middleware, database queries, API routes, and responses. Tell me why each important section is required.
 
-THREATS.md should identify relevant security risks, their impacts, proposed mitigations, and ways to verify those mitigations.
+**How I refined the request:**
 
-PROMPTS.md should document the actual questions and instructions I give you and the corresponding AI responses. Keep the wording natural and preserve the actual development process.
+When I did not understand a particular line or concept, I asked additional questions about its purpose and how it works with the other files.
 
-Do not invent prompts, AI responses, implementation details, test results, or completed features. Update the documentation as the project progresses.
+**Expected outcome:**
 
-**AI Response Summary:**
-
-THREATS.md should evolve with the application's security implementation and testing. PROMPTS.md should preserve the actual development interaction. Both documents should distinguish planned work from implemented and verified work.
+I wanted to understand the implementation rather than blindly copy code generated by AI.
 
 ---
 
-## AI Usage and Independent Verification Principles
+## 9. Debugging and Correcting Errors
 
-- Structure prompts using Role, Action, Task, Context, and Evaluation.
-- Use AI as a development assistant, learning resource, debugging assistant, and reviewer - not as an unquestionable source of truth.
-- Understand and review suggested code before using it.
-- Work with the existing repository instead of unnecessarily recreating it.
-- Ask for complete replacement files when modifying existing files.
-- Implement features incrementally and test them.
-- Consult official documentation for important technical decisions.
-- Use independent AI reviews as a way to identify alternative approaches and possible mistakes, not as proof of correctness.
-- Investigate disagreements between AI-generated answers.
-- Verify functionality using actual commands, API requests, database queries, and relevant tests.
-- Test both successful and unauthorized workflows.
-- Check whether changes break existing functionality.
-- Keep evidence of test results and distinguish verified behavior from assumptions.
-- Make the final technical decision based on evidence and understanding.
-- Do not fabricate prompts, AI responses, test results, or Git history.
-- Document actual development interactions and outcomes honestly.
+**My prompt:**
+
+I am getting this error. Examine the actual terminal output and related code. Explain the reason for the error and provide the correct solution. Tell me which file needs to change and how I can check whether it is fixed.
+
+**How I refined the request:**
+
+I shared actual PowerShell output and error messages. After applying a correction, I reported whether an error remained before continuing.
+
+**Development approach:**
+
+I used an error-driven debugging process:
+
+1. Run the relevant command or application.
+2. Read the actual error message.
+3. Identify the related code.
+4. Apply the proposed correction.
+5. Run the command again and inspect the result.
 
 ---
 
-## Document Upload Feature
+## 10. Reviewing Application Security
 
-**Development interaction summary (paraphrased, not a verbatim prompt):**
+**My prompt:**
 
-I worked with the AI to implement document uploads in the existing TrustVault backend. The implementation needed authentication, file-type validation, file-size restrictions, private storage, database metadata, and audit logging. I also wanted to test the feature and verify its security behavior rather than assume the code worked.
+Act as a security reviewer for TrustVault. Examine authentication, authorization, session handling, document access, file uploads, database queries, and audit logging. Identify possible weaknesses and explain the protections needed.
 
-**AI Response Summary:**
+**How I refined the request:**
 
-The backend upload feature was implemented using Multer and an authenticated Express route. It accepts PDF, JPEG, and PNG files, enforces a 10 MB limit, checks file signatures and filename extensions, generates server-controlled storage names, stores files outside the public frontend directory, records metadata in PostgreSQL, and adds an upload audit event.
+I asked for explanations of why a security measure was necessary and how it should be enforced by the backend. I did not want security claims based only on frontend controls or hidden buttons.
 
-**Verification performed:**
+**Development outcome:**
 
-- Authenticated PDF upload returned HTTP 201.
-- The uploaded file was found in private storage.
-- PostgreSQL document metadata and the corresponding audit event were verified.
-- Unauthenticated upload returned HTTP 401.
-- Invalid file content and MIME-type or extension mismatches returned HTTP 415.
-- An oversized upload returned HTTP 413.
-- Relevant JavaScript syntax checks passed.
+Security considerations were addressed in areas including authentication, role checks, private document storage, permission checks, file validation, and audit records.
 
-**Remaining work and limitations:**
-
-These were manual local tests, not an automated security test suite. Path traversal testing, malware scanning, image-upload testing, production storage permissions, and automated tests remain outstanding. Document listing and download functionality has since been implemented and manually tested. Document sharing and revocation have not yet been implemented.
 ---
 
-## Document Listing and Download Feature
+## 11. Testing Individual Features
 
-**Development interaction summary (paraphrased, not a verbatim prompt):**
+**My prompt:**
 
-I asked for help implementing authenticated document listing and downloading in the existing TrustVault backend. The routes needed to restrict access to the document owner, use private storage, avoid exposing unrelated documents, and record relevant audit events.
+Explain how I can test this feature. Include successful requests, invalid inputs, unauthorized requests, and other important cases. Tell me the expected results so I can compare them with the actual API responses and database records.
 
-**AI Response Summary:**
+**How I refined the request:**
 
-The backend was updated with authenticated document listing and download routes. The listing returns safe metadata for documents belonging to the logged-in user. The download route checks the document ID together with the owner ID, validates the stored file path and file size, records a download audit event, and streams the file.
+I asked for practical testing steps and expected outcomes so that I could run the requests and share the actual results before proceeding.
 
-**Verification performed:**
+**Development approach:**
 
-- JavaScript syntax checks passed for the document route and server entry point.
-- Unauthenticated document listing returned HTTP 401.
-- Unauthenticated document download returned HTTP 401.
-- Authenticated listing returned the user's test document.
-- Authenticated download succeeded; the downloaded file was 141 bytes.
-- PostgreSQL audit records for document listing and download were inspected.
-- Downloading a nonexistent document ID returned HTTP 404.
+I used API responses, terminal output, and PostgreSQL records as evidence when checking implemented functionality.
 
-**Remaining work and limitations:**
+---
 
-These were manual local tests, not an automated test suite. A separate-account attempt to download another user's document has not yet been performed. The download route checks the stored file's existence and size but does not recompute its SHA-256 hash before streaming. Document sharing, revocation, automated tests, and production security review remain outstanding.
+## 12. Reviewing and Cross-Checking AI Responses
+
+**My prompt:**
+
+Review your previous answer again. Check whether the suggested code actually meets the requirements. Identify missing or incorrect parts and explain how I can verify the implementation independently.
+
+**How I refined the request:**
+
+I questioned suggestions when they did not match my requirements or the existing application. I asked for corrections rather than accepting every generated answer immediately.
+
+**Development approach:**
+
+I treated AI responses as development assistance, not as proof that the implementation was correct. I used code inspection, application behavior, documentation, and actual test results to check suggestions.
+
+---
+
+## 13. Implementing Secure Document Uploads
+
+**My prompt:**
+
+Help me implement secure document uploads. Only authenticated users should be able to upload files. Support PDF, JPEG, and PNG. Validate the file type and content, restrict the file size, store documents privately, and save document information in PostgreSQL. Explain the implementation and how to test it.
+
+**How I refined the request:**
+
+I asked for additional explanations about file validation, private storage, generated storage names, database metadata, and the security checks performed during upload.
+
+**Code changes and implementation outcome:**
+
+The upload implementation includes:
+
+- Authentication before upload.
+- PDF, JPEG, and PNG validation.
+- File size restrictions.
+- Content and MIME-type checks.
+- Sanitized original filenames and generated storage keys.
+- Private file storage.
+- SHA-256 file hashing.
+- Document metadata stored in PostgreSQL.
+- Audit logging for upload activity.
+
+The integrity concept can be represented as:
+
+\[
+H(F*{\text{uploaded}})=H*{\text{stored}}
+\]
+
+Here, \(H\) represents the SHA-256 hash and \(F\) represents the file. Comparing the calculated hash with the stored hash helps identify changes to file content.
+
+---
+
+## 14. Implementing Document Listing, Viewing, and Downloading
+
+**My prompt:**
+
+Help me implement document listing, viewing, and downloading. Users should only access documents they own or documents shared with them according to their permissions. The backend must check access before returning document content. Also verify file integrity and record the activity.
+
+**How I refined the request:**
+
+I asked for backend permission checks rather than relying on frontend visibility. I also wanted the application to verify the stored document before returning its content.
+
+**Code changes and implementation outcome:**
+
+The document routes include:
+
+- Listing documents belonging to the authenticated user.
+- Listing documents shared with the current user.
+- Checking ownership and sharing permissions.
+- Verifying the storage key and file location.
+- Checking file size and SHA-256 integrity.
+- Returning document content for viewing or downloading.
+- Recording document access in the audit log.
+
+---
+
+## 15. Implementing Document Sharing and Revocation
+
+**My prompt:**
+
+Implement document sharing so the owner can share a document with another registered user using their email address. I need two permission types: view and download. The owner should also be able to revoke access. Check ownership and permissions in the backend and record sharing and revocation activities.
+
+**How I refined the request:**
+
+I asked for clear permission checks and explanations of what each permission allows. I also wanted revocation to affect future access requests rather than simply hiding the shared document in the frontend.
+
+**Code changes and implementation outcome:**
+
+The backend includes:
+
+- Sharing documents with registered users.
+- View and download permission types.
+- Ownership checks before sharing.
+- Permission creation in PostgreSQL.
+- Permission revocation by the owner.
+- Audit records for sharing and revocation.
+- Permission checks during document access requests.
+
+End-to-end verification using separate accounts, including access after revocation, remains a separate testing requirement.
+
+---
+
+## 16. Creating a Separate Administrator Dashboard
+
+**My prompt:**
+
+Create a separate administrator dashboard. I do not want the administrator to see the normal user dashboard. Include overview statistics, users, documents, sharing activity, audit logs, and support tickets. Protect administrator APIs using authentication and administrator-role checks.
+
+**How I refined the request:**
+
+After reviewing the dashboard, I asked for changes because the administrator interface should behave like an administration area rather than a normal user dashboard. I requested a separate administrator view and backend protection.
+
+**Code changes and implementation outcome:**
+
+The application includes a separate administrator interface and protected administrator API routes.
+
+The administrator functionality includes:
+
+- Overview statistics.
+- User information.
+- Document metadata.
+- Sharing activity.
+- Audit logs.
+- Support ticket administration.
+
+The backend uses authentication and administrator-role middleware to protect these routes.
+
+---
+
+## 17. Implementing the Support Ticket System
+
+**My prompt:**
+
+Implement a support system where users can create tickets, select a category, view their tickets, and send messages. Administrators should be able to view and manage support tickets and update their status. Make sure users cannot access other users' tickets.
+
+**How I refined the request:**
+
+I asked for ownership checks and administrator permissions to be handled by the backend. I also wanted ticket messages and status changes to be recorded.
+
+**Code changes and implementation outcome:**
+
+The support functionality includes:
+
+- Ticket creation.
+- Ticket categories.
+- Ticket listing and viewing.
+- Support messages.
+- Ticket status updates.
+- User ownership checks.
+- Administrator access.
+- Audit logging.
+
+---
+
+## 18. Improving the Application Through Follow-up Requests
+
+**My prompt:**
+
+Review the current implementation and help me improve it based on the actual behavior of the application. Do not assume the previous implementation is correct. Explain what needs to change, provide the complete updated file when modifying an existing file, and wait for my output before moving forward.
+
+**How I used AI during this process:**
+
+I did not treat the first generated answer as the final solution. During development, I:
+
+1. Asked for explanations when I did not understand a technology or code section.
+2. Shared existing code before requesting modifications.
+3. Reported errors using actual terminal output.
+4. Requested corrections when the suggested implementation did not match my requirements.
+5. Asked for complete updated files to avoid incomplete modifications.
+6. Checked application behavior after making changes.
+7. Asked for security reviews and additional permission checks.
+
+**Overall development approach:**
+
+AI was used as a coding assistant, learning resource, debugging assistant, and security reviewer. I reviewed the suggestions, requested changes when necessary, and used the actual application and available test results to evaluate the implementation.
+
+The purpose of using AI was not simply to generate code, but to understand the development process and improve the application step by step.

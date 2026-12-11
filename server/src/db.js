@@ -1,12 +1,15 @@
-
-import pg from "pg";
+﻿import pg from "pg";
 import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-dotenv.config();
+const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
+const environmentFile = path.resolve(currentDirectory, "../.env");
+
+dotenv.config({ path: environmentFile });
 
 const { Pool } = pg;
 
-// Validate required database environment variables.
 const requiredVariables = [
   "DB_HOST",
   "DB_PORT",
@@ -25,7 +28,6 @@ if (missingVariables.length > 0) {
   );
 }
 
-// Validate the PostgreSQL port.
 const databasePort = Number(process.env.DB_PORT);
 
 if (
@@ -36,20 +38,17 @@ if (
   throw new Error("DB_PORT must be a valid port number.");
 }
 
-// Create the PostgreSQL connection pool.
 const pool = new Pool({
   host: process.env.DB_HOST,
   port: databasePort,
   database: process.env.DB_NAME,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
 });
 
-// Handle unexpected errors from idle connections.
 pool.on("error", (error) => {
   console.error("Unexpected PostgreSQL pool error:", error.message);
 });

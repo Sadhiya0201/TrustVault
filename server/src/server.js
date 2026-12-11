@@ -2,7 +2,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import helmet from "helmet";
-import { rateLimit } from "express-rate-limit";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import cors from "cors";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -11,23 +11,21 @@ import pool from "./db.js";
 import authRoutes from "./routes/authRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
+import sharingActivityRoutes from "./routes/sharingActivityRoutes.js";
+import supportRoutes from "./routes/supportRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 
 dotenv.config();
 
-// Validate required environment variables.
 if (!process.env.SESSION_SECRET) {
-  throw new Error(
-    "SESSION_SECRET is missing from the environment variables."
-  );
+  throw new Error("SESSION_SECRET is missing from the environment variables.");
 }
 
 const app = express();
 const PgSession = connectPgSimple(session);
 
-// 1. Security headers.
 app.use(helmet());
 
-// 2. Frontend communication.
 app.use(
   cors({
     origin: "http://localhost:5173",
@@ -35,22 +33,32 @@ app.use(
   })
 );
 
-// 3. Parse JSON request bodies.
 app.use(express.json({ limit: "10kb" }));
 
-// 4. Login rate limiter.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: 20,
   standardHeaders: "draft-8",
   legacyHeaders: false,
+  keyGenerator: (req) => {
+    const email =
+      typeof req.body?.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+
+    if (email) {
+      return `login-email:${email}`;
+    }
+
+    return `login-ip:${ipKeyGenerator(req.ip)}`;
+  },
   message: {
     status: "error",
-    message: "Too many login attempts. Please try again later.",
+    message:
+      "Too many login attempts for this email address. Please try again after 15 minutes.",
   },
 });
 
-// 5. PostgreSQL-backed session storage.
 app.use(
   session({
     store: new PgSession({
@@ -71,25 +79,22 @@ app.use(
   })
 );
 
-// 6. Health-check route.
 app.get("/api/health", (req, res) => {
-  res.status(200).json({
+  return res.status(200).json({
     status: "success",
     message: "TrustVault API is running",
   });
 });
 
-// 7. Apply rate limiting to login POST requests.
 app.post("/api/auth/login", loginLimiter);
 
-// 8. Authentication routes.
 app.use("/api/auth", authRoutes);
-
-// 9. Private document routes.
 app.use("/api/documents", documentRoutes);
 app.use("/api/documents", uploadRoutes);
+app.use("/api/sharing-activity", sharingActivityRoutes);
+app.use("/api/support", supportRoutes);
+app.use("/api/admin", adminRoutes);
 
-// 10. Start the server.
 const PORT = Number(process.env.PORT) || 5000;
 
 app.listen(PORT, () => {

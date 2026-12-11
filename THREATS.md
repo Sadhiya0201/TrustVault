@@ -1,497 +1,406 @@
-# TrustVault — Security Threat Model
+# TrustVault – Security Threat Model
 
-## 1. Project Overview
+## 1. Introduction
 
-TrustVault is a secure document-sharing application that allows users to upload private documents and share them with other registered users using specific access permissions.
+TrustVault is a secure document management and sharing application. It allows registered users to upload, view, download, and share documents. It also includes an administrator dashboard, support ticket system, and audit logging.
 
-The application is intended to provide authentication, controlled document access, permission management, immediate revocation, and audit logging.
+This document identifies security threats that could affect the application, explains the protections implemented, and describes how those protections can be verified.
 
-Security must be enforced by the backend. Hiding buttons or restricting pages in the frontend is not sufficient to protect documents.
-
-This document records the threats, expected controls, and verification evidence. A mitigation listed here is not automatically considered implemented or effective.
+The main security objective is to ensure that users can access only the documents and information they are authorized to access.
 
 ## 2. Security Objectives
 
-The main security objectives are:
+The application focuses on the following security objectives:
 
-- Prevent unauthorized users from accessing private documents.
-- Ensure that only authorized users can view or download shared documents.
-- Allow document owners to control and revoke access.
-- Prevent users from changing permissions they do not own.
-- Maintain reliable records of security-related actions.
-- Protect account credentials, sessions, and uploaded files.
-- Prevent unauthorized modification or deletion of audit records.
-- Ensure that a failed security-critical operation does not silently succeed.
+- **Confidentiality:** Prevent unauthorized users from accessing private documents and account information.
+- **Integrity:** Detect changes to stored document content.
+- **Authentication:** Verify the identity of users before allowing protected operations.
+- **Authorization:** Ensure that users can perform only the actions permitted by their roles and document permissions.
+- **Accountability:** Record important activities through audit logging.
+- **Availability:** Reduce the risk of misuse and excessive requests affecting the application.
 
-## 3. Assets to Protect
+## 3. Threats, Protections, and Verification
 
-| Asset                               | Why it must be protected                                     |
-| ----------------------------------- | ------------------------------------------------------------ |
-| User accounts                       | Prevent unauthorized account access.                         |
-| Password credentials                | Prevent exposure of user passwords.                          |
-| Session information                 | Prevent session theft and impersonation.                     |
-| Uploaded documents                  | Protect private and confidential files.                      |
-| Sharing permissions                 | Ensure access is granted only as intended.                   |
-| Document metadata                   | Prevent unauthorized information disclosure or modification. |
-| Audit records                       | Preserve accountability and traceability.                    |
-| Database credentials                | Prevent unauthorized database access.                        |
-| Environment secrets                 | Protect sensitive application configuration.                 |
-| File storage paths and storage keys | Prevent path traversal and direct access to private files.   |
-
-## 4. Identified Security Threats
-
-### Threat 1: Unauthorized Document Access
+### 3.1 Unauthorized Account Access
 
 **Threat:**
 
-An attacker may attempt to access another user's document by guessing or changing a document ID, URL, storage key, or API request.
+An unauthorized person may try to access another user's account by guessing passwords, using incorrect credentials, or attempting to reuse an existing session.
 
-**Impact:**
+**Implemented protections:**
 
-Private documents or their metadata could be exposed to unauthorized users.
+- Passwords are hashed using bcrypt before being stored.
+- Password hashing uses a work factor of 12.
+- Login responses do not reveal whether an email address or password was incorrect.
+- Sessions are regenerated during registration and login.
+- Session cookies use the HttpOnly setting.
+- Session cookies use a one-hour maximum age.
+- Login requests are rate-limited.
 
-**Mitigation:**
+**Verification steps:**
 
-- Authenticate requests on the backend.
-- Check document ownership or an active sharing permission for every protected access request.
-- Enforce authorization on every route that returns document metadata or content.
-- Do not rely on frontend restrictions or unpredictable identifiers as authorization controls.
-- Keep private files outside publicly served directories.
-- Resolve storage keys on the server; never accept an arbitrary filesystem path from a client.
-- Return a safe authorization response without exposing whether unrelated private documents exist, where practical.
+1. Register an account with a valid email and password.
+2. Check the database to confirm that the password is stored as a hash rather than plain text.
+3. Attempt to log in with an incorrect password.
+4. Attempt to log in with an unregistered email.
+5. Confirm that unsuccessful login attempts receive a generic authentication error.
+6. Check that repeated login requests are subject to rate limiting.
+7. Verify that a successful login creates a new session.
 
-**Verification:**
-
-- Create two separate user accounts.
-- Create or upload a document as the first account.
-- Attempt to access it as the second account without permission.
-- Repeat using a direct API request and a changed document ID or storage key.
-- Confirm that access is denied and no document content or sensitive metadata is returned.
-
-**Implementation status:** Authenticated document listing and owner-filtered downloads are implemented. The owner's listing and download were manually tested, and unauthenticated requests were rejected. A separate-account attempt to access another user's document has not yet been tested, so cross-user authorization remains unverified.
-
-### Threat 2: Access Remaining After Revocation
+### 3.2 Unauthorized Access to Documents
 
 **Threat:**
 
-A user whose document access has been revoked may attempt to use an old URL, document ID, session, or previously available API request.
+A user may try to access another person's document by changing a document ID or directly requesting a document URL.
 
-**Impact:**
+**Implemented protections:**
 
-A revoked user could continue accessing a document.
+- Document APIs require authentication.
+- Document ownership is checked by the backend.
+- Shared-document access is checked against the permission records.
+- Viewing and downloading are handled through protected backend routes.
+- The backend does not rely only on frontend visibility or hidden buttons.
 
-**Mitigation:**
+**Verification steps:**
 
-- Check the current permission status on every protected document request.
-- Ensure revocation updates the authoritative permission record.
-- Do not treat an old share URL or document ID as proof of authorization.
-- Avoid long-lived public file URLs that bypass the application authorization check.
-- Ensure caches, temporary links, and alternate download routes cannot bypass revocation.
-- Make the permission change and its required audit event part of one database transaction where practical.
+1. Create two separate user accounts.
+2. Upload a document using the first account.
+3. Log in using the second account.
+4. Try to access the first account's document using its document ID.
+5. Confirm that access is denied when no sharing permission exists.
+6. Share the document and repeat the request using the permitted account.
+7. Verify that access follows the assigned permission.
 
-**Verification:**
-
-- Share a document with a recipient account.
-- Confirm that the recipient can access it while permission exists.
-- Revoke the permission as the owner.
-- Retry using the same session, document ID, URL, and API request.
-- Confirm that access is denied after the revocation transaction commits.
-
-**Implementation status:** Immediate revocation has not yet been demonstrated as implemented and verified.
-
-### Threat 3: View-Only Permission Bypass
+### 3.3 Unauthorized Document Sharing
 
 **Threat:**
 
-A user with view-only permission may attempt to download a document by directly calling a download endpoint, modifying a frontend request, or using an alternate file-serving route.
+A user may attempt to share a document they do not own or create permissions for an unauthorized recipient.
 
-**Impact:**
+**Implemented protections:**
 
-Documents may be downloaded without the owner's authorization.
+- The sharing endpoint requires authentication.
+- The backend checks document ownership.
+- The recipient must be a registered user.
+- Sharing permissions are restricted to `view` and `download`.
+- A user cannot share their own document with themselves.
+- Sharing operations and audit records are handled within a database transaction.
 
-**Mitigation:**
+**Verification steps:**
 
-- Enforce permission type on the backend for every content-delivery route.
-- Check the requested operation against the user's current permission.
-- Separate view and download authorization decisions.
-- Ensure alternate endpoints, range requests, and file-serving paths do not bypass permission checks.
-- Never assume that hiding a download button prevents downloading.
-- Define precisely what “view” means for the application. A browser-rendered document may still be captured by a user; do not promise that viewing prevents screenshots or copying.
+1. Log in as a document owner.
+2. Share a document with another registered account.
+3. Try sharing a document owned by another account.
+4. Try sharing with an unregistered email address.
+5. Try submitting an unsupported permission value.
+6. Confirm that unauthorized sharing attempts are rejected.
 
-**Verification:**
-
-- Give a recipient view permission.
-- Test the permitted viewing workflow.
-- Attempt download through the normal endpoint and direct API requests.
-- Test alternate routes and relevant HTTP methods.
-- Confirm that download is denied.
-- Repeat with download permission and verify the intended download behavior.
-
-**Implementation status:** View/download enforcement has not yet been demonstrated as implemented and verified.
-
-### Threat 4: Unauthorized Sharing or Permission Changes
+### 3.4 Access After Permission Revocation
 
 **Threat:**
 
-A user may attempt to share, modify permissions for, or revoke access to a document owned by someone else.
+A recipient may try to access a document after the owner has revoked their permission. A previously known document ID or URL may still be used to make another request.
 
-**Impact:**
+**Implemented protections:**
 
-Document owners may lose control over their documents, and unauthorized users may gain access.
+- The owner can revoke a sharing permission.
+- Revocation removes the corresponding permission record.
+- Document access requests check the current permission records.
+- Access decisions are enforced by backend routes rather than depending on frontend state.
 
-**Mitigation:**
+**Verification steps:**
 
-- Require authentication for sharing and revocation operations.
-- Verify document ownership on the backend before changing permissions.
-- Restrict permission-management operations to the document owner or an explicitly authorized administrator.
-- Validate recipient identities and allowed permission values.
-- Prevent mass assignment of ownership or permission fields from client-supplied objects.
-- Use parameterized SQL queries and database constraints.
+1. Share a document with a second account.
+2. Confirm that the recipient can access it while permission exists.
+3. Revoke the permission as the owner.
+4. Retry using the same session, document ID, and URL.
+5. Confirm that new access requests are denied.
 
-**Verification:**
+**Remaining work:**
 
-- Use separate owner and non-owner accounts.
-- Attempt to share, change permissions, and revoke access using the non-owner account.
-- Change document IDs and recipient IDs in the requests.
-- Confirm each unauthorized operation is rejected and the permission table remains unchanged.
+Complete end-to-end testing with separate accounts, including requests made after revocation and any relevant concurrent access scenarios.
 
-**Implementation status:** Sharing and revocation routes and their authorization tests have not yet been demonstrated as complete.
-
-### Threat 5: Weak Password Storage or Credential Exposure
+### 3.5 Malicious or Invalid File Uploads
 
 **Threat:**
 
-Passwords may be stored in plaintext, hashed using an unsuitable method, exposed in API responses, or leaked through logs and error messages.
+An attacker may upload unsupported files, misleading file extensions, or content that does not match the declared file type.
 
-**Impact:**
+**Implemented protections:**
 
-A database exposure could reveal credentials and enable account takeover, including on other services where users reuse passwords.
+- Only PDF, JPEG, and PNG files are accepted.
+- File MIME types are checked against file content signatures.
+- File extensions are checked against the accepted file types.
+- File size is restricted.
+- Original filenames are sanitized.
+- Generated storage keys are used instead of trusting uploaded filenames.
+- Files are stored outside the public frontend directory.
 
-**Mitigation:**
+**Verification steps:**
 
-- Hash passwords with bcrypt before storing them.
-- Use an appropriate work factor and review it as deployment requirements change.
-- Never store or log plaintext passwords.
-- Never return password hashes through APIs.
-- Validate password input and account for bcrypt's maximum input length.
-- Use generic login failure messages to reduce account enumeration.
-- Keep database credentials and session secrets outside source control.
+1. Upload a valid PDF.
+2. Upload a valid JPEG.
+3. Upload a valid PNG.
+4. Try uploading an unsupported file type.
+5. Try changing an unsupported file's extension to an accepted extension.
+6. Try uploading a file larger than the configured limit.
+7. Confirm that invalid uploads are rejected.
 
-**Verification:**
-
-- Inspect stored user records and confirm that passwords are represented by bcrypt hashes.
-- Test login with correct and incorrect passwords.
-- Confirm registration and login responses do not contain password hashes.
-- Review application logs and tracked files for accidental secrets.
-- Confirm local environment files are ignored by Git and only safe example configuration is tracked.
-
-**Current evidence:** bcrypt hashing and password comparison were tested. Registration validation rejected an empty request, a short password, and a password exceeding the configured UTF-8 byte limit. A valid test registration and login were completed. Incorrect credentials returned a generic error. The API response did not expose the password hash. The local `.env` file is ignored by Git. These are local manual tests, not a complete automated security test suite.
-
-### Threat 6: Session Theft, Fixation, or Misconfiguration
+### 3.6 Direct Access to Private Storage
 
 **Threat:**
 
-An attacker may attempt to obtain or reuse another user's session identifier, or exploit insecure session-cookie settings.
+An attacker may try to access a document directly through a predictable storage path or a publicly accessible URL.
 
-**Impact:**
+**Implemented protections:**
 
-An attacker could impersonate an authenticated user.
+- Documents are stored in a private server-side storage directory.
+- Generated UUID-based storage keys are used.
+- The backend validates storage keys and file extensions.
+- The backend resolves the requested storage path and checks that it remains inside the private storage directory.
+- Documents are returned through authenticated API endpoints.
 
-**Mitigation:**
+**Verification steps:**
 
-- Use server-side session storage.
-- Regenerate the session identifier after successful authentication.
-- Destroy the server-side session on logout.
-- Configure cookies with `HttpOnly`, `Secure` in HTTPS production, and an appropriate `SameSite` policy.
-- Use a strong session secret stored outside source control.
-- Set an appropriate session lifetime.
-- Review proxy and HTTPS configuration before deployment.
-- Do not log session identifiers or secrets.
+1. Upload a document.
+2. Inspect its stored location on the server.
+3. Try accessing the file through a public frontend URL.
+4. Try requesting the document through its protected API without authentication.
+5. Confirm that direct public access is not available and protected access requires authorization.
 
-**Verification:**
-
-- Confirm a successful login changes the session identifier.
-- Confirm protected endpoints reject requests without a valid session.
-- Log out and retry with the old session cookie.
-- Confirm the old session no longer authenticates.
-- Inspect cookie attributes in browser developer tools or HTTP response headers.
-- Test production cookie behavior over HTTPS.
-
-**Current evidence:** PostgreSQL-backed sessions are configured. The login flow regenerates the session, and logout destroys it. `HttpOnly`, `SameSite=Lax`, and production-dependent `Secure` cookie settings are configured. Local manual tests confirmed login, `/me`, logout, and rejection of the old session after logout. Production HTTPS behavior remains unverified.
-
-### Threat 7: Malicious or Unsafe File Uploads
+### 3.7 Document Tampering
 
 **Threat:**
 
-An attacker may upload unexpected file types, oversized files, misleading filenames, or files designed to exploit unsafe file handling.
+A stored document may be modified or corrupted after upload. Returning modified content without detecting the change could compromise document integrity.
 
-**Impact:**
+**Implemented protections:**
 
-The application could expose users to malicious files, resource exhaustion, path traversal, or unintended server-side execution.
+- A SHA-256 hash is calculated during upload.
+- The hash is stored with the document metadata.
+- File size is checked during document retrieval.
+- The SHA-256 hash is recalculated before returning the file.
+- The calculated hash is compared with the stored hash using a timing-safe comparison.
 
-**Mitigation:**
+The integrity check can be represented as:
 
-- Restrict permitted file types according to the application's requirements.
-- Validate file content where appropriate; do not trust the client-provided MIME type or extension alone.
-- Enforce upload size limits.
-- Generate server-controlled storage names.
-- Never use an untrusted filename as a filesystem path.
-- Store uploaded files outside publicly accessible directories.
-- Prevent uploaded files from being executed as application code.
-- Set safe content-disposition and content-type headers when serving files.
-- Consider malware scanning based on the application's risk and deployment environment.
+\[
+H(F*{\text{current}})=H(F*{\text{stored}})
+\]
 
-**Verification:**
+Where \(H\) represents SHA-256 and \(F\) represents the document content.
 
-- Test permitted and disallowed file types.
-- Test oversized files and misleading MIME types/extensions.
-- Test filenames containing path traversal sequences.
-- Confirm uploaded content cannot be accessed through an unprotected public path.
-- Confirm rejected uploads do not leave unintended files or database records.
+If the hashes do not match, the file integrity verification fails.
 
-**Current evidence:** A PDF upload was successfully tested with an authenticated account and returned HTTP 201. The backend accepts PDF, JPEG, and PNG MIME types, enforces a 10 MB limit and one-file limit, checks file signatures against declared MIME types, checks filename extensions, sanitizes filenames, and generates server-controlled storage keys. Uploaded files are stored in `server/private-storage`, outside the public frontend directory.
+**Verification steps:**
 
-Manual negative tests produced the expected responses:
-- Unauthenticated upload: HTTP 401.
-- Fake text content disguised as a PDF: HTTP 415.
-- PDF content declared as PNG: HTTP 415.
-- PDF content with a misleading PNG extension: HTTP 415.
-- Upload exceeding 10 MB: HTTP 413.
+1. Upload a valid document.
+2. Confirm that its hash is stored in the database.
+3. Retrieve the document through the protected API.
+4. Confirm that an unchanged document passes integrity verification.
+5. In a controlled test environment, modify the stored file.
+6. Request the document again.
+7. Confirm that the integrity check rejects modified content.
 
-The successful upload was verified in PostgreSQL. Its document metadata, SHA-256 hash, and corresponding audit event were recorded. The stored file was also confirmed in the private storage directory. The storage directory is excluded from Git.
-
-**Limitations:** These are local manual tests, not an automated upload security suite. Path traversal attempts, image uploads, malware scanning, and production filesystem permissions have not been independently verified. No document download or sharing endpoint has been completed. Database and filesystem operations cannot form one fully atomic transaction; cleanup after a failed database operation is best-effort.
-
-### Threat 8: SQL Injection
+### 3.8 SQL Injection
 
 **Threat:**
 
-An attacker may submit crafted input intended to alter database queries.
+An attacker may submit specially crafted input to manipulate database queries and access or modify information without authorization.
 
-**Impact:**
+**Implemented protections:**
 
-An attacker could access, modify, or delete database information without authorization.
+- PostgreSQL queries use parameterized values.
+- User-supplied values are not directly concatenated into SQL query strings in the implemented routes.
+- Backend validation is applied to important inputs.
 
-**Mitigation:**
+**Verification steps:**
 
-- Use parameterized SQL queries for user-controlled values.
-- Avoid constructing SQL statements by concatenating untrusted input.
-- Validate input types and allowed values.
-- Use a restricted database account with only the privileges required by the application.
-- Keep detailed database errors out of client-facing responses.
+1. Test authentication and document endpoints with unexpected input.
+2. Submit SQL-like strings in email and other text fields.
+3. Check that the input is treated as data rather than executable SQL.
+4. Inspect the relevant queries to confirm parameterized values are used.
 
-**Verification:**
-
-- Review queries for string concatenation involving user input.
-- Test suspicious input in email addresses, identifiers, filenames, and other API fields.
-- Confirm that input is treated as data rather than executable SQL.
-- Inspect database role privileges and verify that the application role is not a superuser and lacks unnecessary permissions.
-
-**Current evidence:** Authentication queries use parameterized values. The backend connects using a restricted PostgreSQL role rather than a superuser. The role's privileges were inspected. Every new database query must still be reviewed as features are added.
-
-### Threat 9: Audit Log Tampering
+### 3.9 Unauthorized Administrator Access
 
 **Threat:**
 
-A user or compromised application component may attempt to modify, delete, truncate, or reorder existing audit records.
+A normal user may try to access administrator information or perform administrator-only actions by directly requesting administrator API endpoints.
 
-**Impact:**
+**Implemented protections:**
 
-Security events could be hidden, and accountability or incident investigation could be undermined.
+- Administrator APIs require authentication.
+- Administrator routes use role-checking middleware.
+- The backend checks the user's administrator role.
+- Administrator access is not based only on frontend dashboard visibility.
 
-**Mitigation:**
+**Verification steps:**
 
-- Do not expose application endpoints for editing or deleting audit records.
-- Restrict the application database role to the minimum required audit-table privileges, normally `SELECT` and `INSERT`.
-- Add database triggers that reject `UPDATE`, `DELETE`, and `TRUNCATE`.
-- Link audit entries with cryptographic hashes that include the previous entry hash.
-- Serialize concurrent audit writes to avoid conflicting chain updates.
-- Provide a verifier that recalculates hashes and checks chain links.
-- Consider independently protected checkpoints or external anchoring for stronger tamper evidence.
+1. Log in using a normal user account.
+2. Request an administrator endpoint.
+3. Confirm that access is denied.
+4. Log in using an administrator account.
+5. Request the same endpoint.
+6. Confirm that access is available only to an authorized administrator.
 
-**Verification:**
-
-- Attempt `UPDATE`, `DELETE`, and `TRUNCATE` against the audit table.
-- Confirm database triggers reject these operations.
-- Verify the application role lacks update and delete privileges.
-- Run the audit-chain verifier and confirm existing records pass.
-- In a controlled test environment, verify that a modified record or broken chain is detected.
-
-**Current evidence:** The application database role has `SELECT` and `INSERT` privileges on `audit_logs`, without `UPDATE` or `DELETE`. Database triggers rejecting `UPDATE`, `DELETE`, and `TRUNCATE` were tested in pgAdmin. The audit verifier successfully checked the existing test records. Those records are test entries, not proof that every real business action is audited.
-
-**Limitation:** A database owner or sufficiently privileged administrator may be able to disable triggers or rewrite the database. A hash chain alone does not prevent a privileged attacker from rewriting the entire chain. TrustVault should therefore be described as having database-level append-only protections and hash-chain verification, not absolute immutability.
-
-### Threat 10: Missing, Duplicate, or Inconsistent Audit Records
+### 3.10 Unauthorized Support Ticket Access
 
 **Threat:**
 
-A security-related action may occur without an audit entry, create duplicate entries, or produce an audit entry that does not match the actual operation.
+A user may try to view, modify, or send messages to another user's support ticket.
 
-**Impact:**
+**Implemented protections:**
 
-The audit history may be incomplete or misleading.
+- Support endpoints require authentication.
+- Regular users can access only their own tickets.
+- Administrator access is checked separately.
+- Ticket status updates require administrator authorization.
+- Ticket creation, messages, and status changes are recorded through audit logging.
 
-**Mitigation:**
+**Verification steps:**
 
-- Identify which security actions require audit records.
-- Integrate audit creation into the relevant backend workflows.
-- Use a shared database transaction for a business operation and its audit insertion wherever both are database operations.
-- Roll back the business operation if its required audit insertion fails.
-- Define how failed operations and repeated requests should be recorded.
-- Record the actor, action, relevant document, timestamp, and safe contextual details.
-- Never store passwords, session secrets, or document contents in audit details.
-- Design retry behavior to avoid duplicate events where exactly-once recording is required.
+1. Create a support ticket using the first account.
+2. Log in using a second account.
+3. Try accessing the first account's ticket.
+4. Confirm that the second account cannot access it.
+5. Test administrator access separately.
+6. Verify that unauthorized status updates are rejected.
 
-**Verification:**
-
-- Execute each implemented auditable action.
-- Check that the expected audit record is created exactly once.
-- Force an audit insertion failure in a controlled test and confirm the associated database operation rolls back where atomicity is required.
-- Check that failed or unauthorized operations are recorded according to the documented audit policy.
-- Confirm audit details do not contain secrets.
-
-**Current evidence:** Hash-chained audit insertion and verification infrastructure exists and has been tested using standalone test records. The test records are not evidence that all real business operations are audited. Atomic audit coverage for each business operation remains to be implemented and tested. The login audit currently uses a separate audit transaction from the session workflow, so end-to-end atomicity should not be claimed.
-
-### Threat 11: Cross-Site Request Forgery (CSRF)
+### 3.11 Session Misuse
 
 **Threat:**
 
-An attacker may attempt to make a logged-in user's browser submit an unwanted request using the user's active session.
+An attacker may try to reuse a stolen session or access protected resources after logging out.
 
-**Impact:**
+**Implemented protections:**
 
-Unauthorized actions could be performed using the victim's account.
+- Sessions are stored using PostgreSQL-backed session storage.
+- Session cookies use HttpOnly.
+- Session IDs are regenerated during registration and login.
+- Logout destroys the session and clears the session cookie.
+- Session cookies have a configured expiration time.
 
-**Mitigation:**
+**Verification steps:**
 
-- Review CSRF risk for all cookie-authenticated state-changing endpoints.
-- Implement CSRF tokens or another well-defined protection strategy where required by the authentication and deployment design.
-- Validate request origins where appropriate as defense in depth.
-- Configure `SameSite` cookies deliberately.
-- Do not treat CORS alone as a complete CSRF defense.
-- Ensure state-changing operations use appropriate HTTP methods and do not occur through `GET` requests.
+1. Log in and access an authenticated endpoint.
+2. Log out.
+3. Retry the protected endpoint using the previous session.
+4. Confirm that the request is no longer authenticated.
+5. Verify that the session cookie is cleared during logout.
 
-**Verification:**
-
-- Test state-changing endpoints with missing or invalid CSRF tokens when token protection is implemented.
-- Test cross-origin requests from an untrusted origin.
-- Confirm legitimate frontend requests still work.
-- Review cookie and CORS configuration together.
-
-**Implementation status:** CSRF protection has not yet been demonstrated by the current implementation. Review and test it before treating cookie-authenticated state-changing routes as production-ready.
-
-### Threat 12: Brute Force and Resource Abuse
+### 3.12 Excessive Login Requests
 
 **Threat:**
 
-An attacker may repeatedly attempt logins, send excessive requests, or submit resource-intensive input and uploads.
+An attacker may send repeated login attempts to overload the authentication endpoint or repeatedly guess passwords.
 
-**Impact:**
+**Implemented protections:**
 
-Accounts may be targeted, and application availability or performance may be affected.
+- A login rate limiter is applied to the login endpoint.
+- The configured limit is 20 requests within a 15-minute window.
+- Rate-limit response headers are enabled.
 
-**Mitigation:**
+**Verification steps:**
 
-- Apply rate limits to authentication endpoints and other sensitive operations where appropriate.
-- Set request-body and upload-size limits.
-- Validate input before expensive processing.
-- Monitor repeated failures and unusual traffic.
-- Use a shared rate-limit store in multi-instance production deployments rather than relying on per-process memory.
-- Configure proxy trust carefully when deployed behind a reverse proxy.
+1. Send repeated login requests within the configured period.
+2. Check the response after the configured limit is reached.
+3. Confirm that the application returns the rate-limit response.
 
-**Verification:**
+### 3.13 Unauthorized Access to Audit Information
 
-- Send repeated login attempts and confirm the configured limit is enforced.
-- Test oversized JSON bodies and file uploads.
-- Confirm normal requests work after the rate-limit window resets.
-- Review production behavior across multiple server instances.
+**Threat:**
 
-**Current evidence:** A login rate limiter is configured. A local manual test confirmed that the sixth attempt was rate-limited after five attempts. The current in-memory rate-limit store is not a complete multi-instance production solution.
+A normal user may try to view administrative audit records or information about other users' activities.
 
-## 5. Trust Boundaries
+**Implemented protections:**
 
-The application contains several important trust boundaries:
+- Administrator audit-log endpoints are protected by authentication and administrator-role checks.
+- Audit records include information about important application activities.
+- The administrator API returns audit information separately from ordinary user endpoints.
 
-1. **Browser to Backend:** All incoming requests, parameters, headers, and client-side state must be treated as untrusted.
-2. **Backend to Database:** Database operations must use controlled queries and appropriate privileges.
-3. **Backend to File Storage:** Uploaded files must be handled through protected server-side operations.
-4. **User to Shared Document:** Access must depend on current ownership or sharing permissions.
-5. **Application to Audit Storage:** Audit records must be protected against unauthorized modification and deletion.
-6. **Deployment Environment to Application:** Secrets, HTTPS termination, proxy configuration, storage permissions, and runtime settings must be configured securely.
+**Verification steps:**
 
-## 6. Critical Security Acceptance Requirements
+1. Log in using a normal user account.
+2. Attempt to access the administrator audit-log endpoint.
+3. Confirm that access is denied.
+4. Log in as an administrator.
+5. Request the audit logs and verify the returned records.
 
-The following requirements are essential to TrustVault's security.
+## 4. Additional Security Considerations
 
-| Requirement                         | Expected security behavior                                                                                                                                          |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 — Unauthorized Access Prevention | Users cannot access documents without valid ownership or sharing permission.                                                                                        |
-| G2 — Immediate Revocation           | Revoked users cannot continue accessing documents through old links or requests.                                                                                    |
-| G3 — Permission Enforcement         | View-only users cannot download documents, and sharing permissions are enforced server-side.                                                                        |
-| G4 — Ownership Enforcement          | Only authorized owners or administrators can manage sharing and revocation.                                                                                         |
-| G5 — Audit Integrity                | Required security actions produce the expected audit records, which cannot be edited or deleted through normal application operations, and tampering is detectable. |
+The following areas require attention during deployment and further security testing.
 
-A failure in any critical requirement must be treated as a security issue requiring investigation and correction. A requirement must not be marked as passed based only on code inspection; relevant tests must pass.
+### 4.1 Production CORS Configuration
 
-## 7. Security Testing Principles
+The current backend CORS configuration allows the local frontend origin.
 
-- Test with separate user accounts and different permission levels.
-- Test both frontend actions and direct backend API requests.
-- Attempt unauthorized access using modified document IDs and storage identifiers.
-- Test access after permission revocation using the same session and previously used request.
-- Verify view-only and download permissions independently.
-- Check that successful and failed security-related actions are recorded according to the audit policy.
-- Test file-upload restrictions, size limits, and filename handling.
-- Verify that sensitive information is not exposed in API responses, logs, or repository files.
-- Test session regeneration and invalidation.
-- Test CSRF defenses for cookie-authenticated state-changing requests.
-- Record actual commands, expected results, observed results, and test dates.
-- Distinguish manual tests from automated tests.
-- Do not mark a mitigation as verified until the relevant test has actually been run.
+Before deployment, the allowed origin must be updated to the actual deployed frontend domain. Credentials must remain correctly configured for session-based authentication.
 
-## 8. Current Verification Record
+### 4.2 Secure Production Cookies
 
-The following table reflects the implementation and manual test evidence available at this stage. It is not a claim that the entire application is complete.
+The session cookie is configured to use the Secure flag in production.
 
-| Area                           | Evidence currently available                                                       | Remaining work                                                 |
-| ------------------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Password hashing               | bcrypt hash and comparison tested; password hash stored rather than plaintext      | Add repeatable automated tests                                 |
-| Registration validation        | Empty, short, and over-limit passwords rejected; valid test registration completed | Add automated validation tests                                 |
-| Login                          | Valid and invalid credentials tested; generic failure response observed            | Add automated authentication tests                             |
-| Session lifecycle              | Login, `/me`, logout, and old-session rejection tested                             | Verify HTTPS production cookie behavior                        |
-| Login rate limiting            | Local manual test confirmed rate limiting after five attempts                      | Configure shared store and production proxy settings           |
-| Database least privilege       | Restricted application role and table grants inspected                             | Recheck grants after schema changes                            |
-| Audit append-only controls     | `UPDATE`, `DELETE`, and `TRUNCATE` rejection tested                                | Add trigger definitions to version-controlled migration files  |
-| Audit hash chain               | Existing test records passed the verifier                                          | Add automated tampering and concurrency tests                  |
-| Document authorization         | Owner-filtered listing and download queries implemented; own-document access tested; cross-user denial not tested | Test access to another user's document using a separate account; implement sharing authorization if required |
-| View/download permissions      | Unauthenticated listing and download returned 401; authenticated listing/download succeeded; nonexistent ID returned 404; view/download audit entries verified | Test cross-user direct API access and add automated tests |
-| Immediate revocation           | Not yet verified                                                                   | Implement and test access after revocation                     |
-| File-upload security           | Authenticated PDF upload and rejection cases manually tested; private storage and database audit record verified | Add automated tests, path traversal tests, malware scanning review, and production storage checks |
-| CSRF protection                | Not yet verified                                                                   | Select, implement, and test a CSRF defense                     |
-| Business-action audit coverage | Standalone audit insertion tested                                                  | Integrate audit writes transactionally into business workflows |
+The production environment must use HTTPS so that secure session cookies are transmitted only over encrypted connections.
 
-## 9. Ongoing Review and Maintenance
+### 4.3 Environment Variables
 
-This threat model must be updated when:
+Sensitive configuration such as database credentials and the session secret must remain in environment variables.
 
-- A new feature introduces an additional trust boundary or attack surface.
-- An implementation or configuration changes.
-- A test identifies a vulnerability or unexpected behavior.
-- A mitigation is implemented, tested, or found insufficient.
-- The application is deployed to a new environment.
+The `.env` file must not be committed to GitHub.
 
-For each newly implemented security control, record:
+### 4.4 Database and Storage Backups
 
-1. The threat it addresses.
-2. The code or database change that implements the mitigation.
-3. The test procedure used.
-4. The actual result and any failure.
-5. What remains unverified.
+Database backups and private document-storage backups should be configured for production. Backup restoration should also be tested.
 
-## 10. Limitations
+### 4.5 File Download and Memory Usage
 
-This threat model is not a security certification. It documents risks and the controls that should be implemented and tested.
+Document viewing and downloading currently read file contents into memory before returning them. Further testing is needed to understand memory usage with larger files and multiple simultaneous requests.
 
-A successful local test does not automatically prove production security. Deployment configuration, HTTPS, secrets management, storage permissions, logging, backups, dependency updates, and multi-instance behavior require separate review.
+### 4.6 Cross-Site Request Forgery
 
-**Final principle:** TrustVault's security claims must be based on implementation evidence and repeatable verification, not assumptions or AI-generated explanations.
+Because the application uses cookie-based sessions, CSRF protection should be evaluated before production deployment. SameSite cookie settings and CORS restrictions alone should not be treated as a complete CSRF security strategy.
+
+### 4.7 Audit Log Integrity
+
+Audit records include previous-hash and entry-hash fields. Further verification should confirm that the hash calculation and validation process detects unauthorized changes and that audit records cannot be silently modified by unauthorized users.
+
+## 5. Security Verification Summary
+
+| Security area         | Protection implemented                          | Further verification             |
+| --------------------- | ----------------------------------------------- | -------------------------------- |
+| Authentication        | bcrypt password hashing and session-based login | Negative login and session tests |
+| Authorization         | Authentication and role checks                  | Cross-account access tests       |
+| Document sharing      | Owner checks and permission records             | Separate-account sharing tests   |
+| Permission revocation | Current permission checks                       | Access-after-revocation tests    |
+| File uploads          | File type, content, and size validation         | Invalid and oversized file tests |
+| Private storage       | Server-side storage and generated keys          | Direct-access tests              |
+| File integrity        | SHA-256 and size verification                   | Controlled tampering test        |
+| Database security     | Parameterized queries                           | Input security tests             |
+| Administrator access  | Administrator middleware                        | Normal-user access-denial test   |
+| Support tickets       | Ownership and role checks                       | Cross-user ticket tests          |
+| Session security      | Regeneration, HttpOnly, logout                  | Session reuse tests              |
+| Login protection      | Rate limiting                                   | Rate-limit test                  |
+| Audit logging         | Activity records and hash fields                | Audit integrity validation       |
+
+## 6. Current Limitations and Remaining Work
+
+The following tasks should be completed before treating the application as production-ready:
+
+1. Complete end-to-end permission tests using separate user accounts.
+2. Verify that revoked users cannot make new document access requests.
+3. Test file tampering in a controlled environment.
+4. Complete administrator and support-ticket authorization tests.
+5. Verify session invalidation after logout.
+6. Configure production CORS using the deployed frontend origin.
+7. Configure and test production HTTPS and secure cookies.
+8. Evaluate CSRF protection for cookie-based authentication.
+9. Test file handling under larger files and concurrent requests.
+10. Verify audit-log integrity and database backup restoration.
+
+## 7. Conclusion
+
+TrustVault includes security controls for authentication, authorization, document uploads, private storage, sharing permissions, administrator access, and audit logging.
+
+Security cannot be established only by implementing protective code. Each control must also be tested against realistic unauthorized requests and unexpected inputs.
+
+This document distinguishes the protections implemented in the application from tests and deployment tasks that still need to be completed.

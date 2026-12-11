@@ -9,6 +9,14 @@ const VALID_ACTIONS = [
   "revoke",
   "view",
   "download",
+  "support_ticket_create",
+  "support_message",
+  "support_ticket_status_update",
+  "support_access_approve",
+  "support_access_revoke",
+  "support_document_view",
+  "admin_access_revoke",
+  "admin_recovery",
 ];
 
 // Validate that details contains only JSON-compatible values.
@@ -45,17 +53,14 @@ function validateJsonValue(value, path = "details", ancestors = new WeakSet()) {
           throw new Error(`${path} must not contain sparse arrays.`);
         }
 
-        validateJsonValue(
-          value[index],
-          `${path}[${index}]`,
-          ancestors
-        );
+        validateJsonValue(value[index], `${path}[${index}]`, ancestors);
       }
 
       const extraKeys = Reflect.ownKeys(value).filter(
         (key) =>
           key !== "length" &&
-          (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key) ||
+          (typeof key !== "string" ||
+            !/^(0|[1-9]\d*)$/.test(key) ||
             Number(key) >= value.length)
       );
 
@@ -87,11 +92,7 @@ function validateJsonValue(value, path = "details", ancestors = new WeakSet()) {
         throw new Error(`${path}.${key} must be a normal JSON property.`);
       }
 
-      validateJsonValue(
-        descriptor.value,
-        `${path}.${key}`,
-        ancestors
-      );
+      validateJsonValue(descriptor.value, `${path}.${key}`, ancestors);
     }
   } finally {
     ancestors.delete(value);
@@ -120,14 +121,10 @@ function canonicalize(value) {
 function createEntryHash(entry) {
   const data = JSON.stringify(canonicalize(entry));
 
-  return crypto
-    .createHash("sha256")
-    .update(data)
-    .digest("hex");
+  return crypto.createHash("sha256").update(data).digest("hex");
 }
 
 // Validate and normalize database IDs.
-// PostgreSQL BIGINT values are represented as strings.
 function normalizeId(value, fieldName, allowNull = false) {
   if (value === null && allowNull) {
     return null;
@@ -143,7 +140,6 @@ function normalizeId(value, fieldName, allowNull = false) {
 }
 
 // Append an audit record using an existing transaction client.
-// The caller is responsible for BEGIN, COMMIT and ROLLBACK.
 export async function appendAudit(client, {
   actorId,
   action,
@@ -176,12 +172,8 @@ export async function appendAudit(client, {
   validateJsonValue(details);
 
   // Serialize audit writes to prevent concurrent chain conflicts.
-  await client.query(
-    "SELECT pg_advisory_xact_lock($1)",
-    [847261]
-  );
+  await client.query("SELECT pg_advisory_xact_lock($1)", [847261]);
 
-  // Retrieve the most recent audit entry.
   const previousResult = await client.query(
     `SELECT entry_hash
      FROM audit_logs
@@ -189,12 +181,9 @@ export async function appendAudit(client, {
      LIMIT 1`
   );
 
-  const previousHash =
-    previousResult.rows[0]?.entry_hash ?? null;
-
+  const previousHash = previousResult.rows[0]?.entry_hash ?? null;
   const occurredAt = new Date().toISOString();
 
-  // Use strings for BIGINT IDs in the new hash format.
   const entry = {
     actorId: normalizedActorId,
     action,
@@ -235,8 +224,6 @@ export async function appendAudit(client, {
 }
 
 // Standalone wrapper for isolated testing.
-// Real business operations should use appendAudit()
-// inside their own shared transaction.
 export async function recordAudit(data) {
   const client = await pool.connect();
   let transactionStarted = false;
@@ -256,10 +243,7 @@ export async function recordAudit(data) {
       try {
         await client.query("ROLLBACK");
       } catch (rollbackError) {
-        console.error(
-          "Audit transaction rollback failed:",
-          rollbackError.message
-        );
+        console.error("Audit transaction rollback failed:", rollbackError.message);
       }
     }
 
