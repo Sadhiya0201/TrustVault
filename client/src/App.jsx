@@ -360,10 +360,16 @@ function App() {
 
     apiRequest("/auth/me")
       .then((data) => {
-        if (active) setUser(data.user);
+        if (active) {
+          setUser(data.user);
+          setNotice({ message: "", type: "success" });
+        }
       })
       .catch(() => {
-        if (active) setUser(null);
+        if (active) {
+          setUser(null);
+          setNotice({ message: "", type: "success" });
+        }
       })
       .finally(() => {
         if (active) setCheckingSession(false);
@@ -417,6 +423,7 @@ function App() {
   }, [sharedDocuments, search]);
 
   async function handleLogout() {
+    setNotice({ message: "", type: "success" });
     try {
       await apiRequest("/auth/logout", { method: "POST" });
     } catch (err) {
