@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import AdminDashboard from "./AdminDashboard";
 
-const API = "http://localhost:5000/api";
+const API = "/api";
 const ADMIN_EMAIL = "trustvault.admin@gmail.com";
 
 async function apiRequest(endpoint, options = {}) {
@@ -1665,3 +1665,4 @@ function DocumentPanel({
 }
 
 export default App;
+
