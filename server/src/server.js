@@ -86,6 +86,25 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Verify the database connection.
+app.get("/api/health/database", async (req, res) => {
+  try {
+    await pool.query("SELECT 1");
+
+    return res.status(200).json({
+      status: "success",
+      message: "TrustVault database connection is working",
+    });
+  } catch (error) {
+    console.error("Database health check failed:", error.message);
+
+    return res.status(503).json({
+      status: "error",
+      message: "Database connection failed",
+    });
+  }
+});
+
 app.post("/api/auth/login", loginLimiter);
 
 app.use("/api/auth", authRoutes);
