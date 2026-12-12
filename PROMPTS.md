@@ -1,387 +1,264 @@
 # TrustVault – AI Prompts and Development Process
 
-## 1. Initial Application Planning
+## 1. Introduction
 
-**Role:**
+This document records how AI assistance was used during the development of TrustVault.
 
-Act as an experienced full-stack developer with knowledge of React.js, JavaScript, CSS, Node.js, Express.js, PostgreSQL, and web application security.
+AI was used as a development assistant to help understand requirements, explore implementation approaches, explain code, identify possible security issues and troubleshoot errors.
 
-**Action:**
+The project decisions, code review, corrections, testing and final acceptance remained part of the development process.
 
-Understand the requirements first and guide me through the development process in small, manageable steps.
+**Important note:** The prompt descriptions below are summaries of the actual development requests, not claimed verbatim quotations. The document records known development work and commit references. It does not invent prompts, test results or future features.
 
-**Task:**
+## 2. Development Approach
 
-Help me build TrustVault, a secure document management and sharing application. It should support user registration and login, document uploads, document viewing and downloading, document sharing, permission management, an administrator dashboard, support tickets, and audit logging.
+The development process followed these principles:
 
-**Context:**
+- Understand the project requirements before choosing technologies.
+- Review technology suggestions instead of accepting them automatically.
+- Ask for explanations of unfamiliar technologies and code.
+- Review generated code and its effect on the existing project.
+- Test implemented features before documenting them as complete.
+- Correct unsuitable suggestions and implementation issues.
+- Keep security documentation aligned with the actual application.
+- Avoid claiming that an untested feature or security control has passed.
 
-I am developing this application for a hackathon. I am still learning full-stack development, so I need explanations in simple language. I want to understand how the frontend, backend, database, and security features work together.
+## 3. AI-Assisted Development Records
 
-**Evaluation:**
+### Record 1 – Project Planning and Security Requirements
 
-- Explain the development approach before writing code.
-- Explain the responsibilities of each technology.
-- Organize development feature by feature.
-- Wait for me to check each step before proceeding.
-- Do not generate the entire application at once.
+**Date:** 10 December 2026
 
-**How I used the response:**
+**Related commit:** [4b2e607 – Initial AI prompts and security threat model](https://github.com/Sadhiya0201/TrustVault/commit/4b2e607)
 
-I used the initial guidance to understand the application requirements and organize the development work before implementing individual features.
+**Role:** AI development assistant and security-documentation helper.
 
----
+**Action:** Help plan the application and understand its security requirements.
 
-## 2. Selecting and Understanding the Technology Stack
+**Task:** Identify the main features, security objectives and possible threats for a secure document management and sharing application.
 
-**My prompt:**
+**Context and files:** TrustVault project requirements and initial documentation, including `THREATS.md` and `PROMPTS.md`.
 
-Help me finalize a suitable technology stack for TrustVault. Explain the purpose of each technology, why it is needed, what alternatives are available, and how the selected technologies will work together. I want to understand the choices before starting implementation.
+**AI response:** Helped organize the application requirements into security objectives, threats, mitigations and verification points.
 
-**How I refined the request:**
+**What needed review and what the user did:** The proposed security documentation needed to be checked against the actual challenge requirements. The user treated it as a working document rather than proof that every control had already been implemented.
 
-I asked for explanations of the suggested technologies instead of accepting a technology choice without understanding it. I wanted the stack to be suitable for a secure full-stack web application and manageable for my current experience.
+**Verification:** Compared the documented objectives with the required application behavior.
 
-**Development outcome:**
+**Outcome:** Initial security documentation and AI-development history were added to the project.
 
-The selected stack includes:
+### Record 2 – Technology Selection and Project Dependencies
 
-- React.js for the frontend.
-- JavaScript and CSS for application logic and styling.
-- Node.js for the backend runtime.
-- Express.js for API development.
-- PostgreSQL for persistent data storage.
+**Date:** 10 December 2026
 
-Additional packages support authentication, sessions, file uploads, and application security.
+**Related commit:** [9bb8ed9 – Backend dependencies and secure storage setup](https://github.com/Sadhiya0201/TrustVault/commit/9bb8ed9)
 
----
+**Role:** AI development assistant.
 
-## 3. Planning the Project Structure
+**Action:** Help evaluate the application technology stack and required backend dependencies.
 
-**My prompt:**
+**Task:** Select a suitable technology stack for the document management application and understand the role of each technology.
 
-Help me organize TrustVault into separate frontend and backend folders. Explain which files and folders are required, what each one does, and how the frontend communicates with the backend.
+**Context and files:** TrustVault project structure and application requirements.
 
-**How I refined the request:**
+**AI response:** Suggested possible technologies and dependencies for the frontend, backend, database, authentication, uploads and storage.
 
-I asked for explanations of individual files instead of receiving only a folder structure. I wanted to understand where components, routes, middleware, services, and database configuration should be placed.
+**What needed review and what the user did:** Some proposed technology choices were not suitable for the user's project direction. The user questioned and rejected unsuitable suggestions instead of accepting them automatically. The selected direction used React, JavaScript and CSS for the frontend, with Node.js, Express.js and PostgreSQL for the backend and database.
 
-**Development outcome:**
+**Verification:** Reviewed whether the selected technologies matched the project requirements and the development environment.
 
-The application was organized into separate `client` and `server` directories. The frontend contains React components and styling, while the backend contains API routes, middleware, services, and database configuration.
+**Outcome:** Backend dependencies and secure-storage-related setup were added.
 
----
+### Record 3 – Dependency Security Review
 
-## 4. Understanding Technologies and Packages
+**Date:** 10 December 2026
 
-**My prompt:**
+**Related commit:** [fa2afb2 – Remove vulnerable development dependency](https://github.com/Sadhiya0201/TrustVault/commit/fa2afb2)
 
-Explain every technology and package used in TrustVault individually. Tell me what it does, why it is needed, how it works, and how it connects with the other parts of the application. Use beginner-friendly explanations.
+**Role:** AI development assistant and dependency-review helper.
 
-**How I refined the request:**
+**Action:** Review project dependencies for security concerns.
 
-When a technical explanation was unclear, I asked for simpler explanations and practical examples related to the actual application.
+**Task:** Identify an unsuitable or vulnerable development dependency and correct the dependency setup.
 
-**Development approach:**
+**Context and files:** Backend package configuration and installed dependencies.
 
-I used these explanations to understand the purpose of packages before working with their implementation.
+**AI response:** Assisted with reviewing the dependency issue and the change needed to remove the affected development dependency.
 
----
+**What needed review and what the user did:** The dependency change needed to be checked rather than adding or removing packages without considering their purpose. The user reviewed the proposed change and the resulting dependency configuration.
 
-## 5. Developing One Feature at a Time
+**Verification:** Checked the dependency configuration after the removal.
 
-**My prompt:**
+**Outcome:** The vulnerable development dependency was removed.
 
-Help me implement TrustVault one feature at a time. Before changing code, explain what we are implementing, which files are involved, and how the feature will work. Wait for me to check each step before proceeding.
+### Record 4 – Backend Foundation, Authentication and Audit Logging
 
-**How I refined the request:**
+**Date:** 11 December 2026
 
-I requested smaller steps whenever the implementation involved multiple files or unfamiliar concepts. I also asked the assistant not to assume that a command or code change worked without checking my actual output.
+**Related commit:** [c6b89c8 – Establish secure backend foundation and audit logging](https://github.com/Sadhiya0201/TrustVault/commit/c6b89c8)
 
-**Development approach:**
+**Role:** AI development assistant.
 
-I followed an incremental workflow rather than trying to build the complete application in one response.
+**Action:** Help build the backend foundation and explain authentication and audit-related code.
 
----
+**Task:** Establish the backend structure, database connection, user authentication, session handling and audit logging.
 
-## 6. Continuing Development in the Existing GitHub Repository
+**Context and files:** Node.js, Express.js, PostgreSQL, authentication routes, session configuration and audit-related backend files.
 
-**My prompt:**
+**AI response:** Assisted with backend setup, authentication logic, session management and audit logging.
 
-Continue development in my existing TrustVault GitHub repository. First understand the current project structure and existing code. Do not create another project or unnecessarily remove working functionality.
+**What needed review and what the user did:** The user was unfamiliar with some technologies and code, so explanations from the basics were needed. The user reviewed authentication and session behavior and tested login attempts instead of relying only on the generated implementation.
 
-**How I refined the request:**
+**Verification:** Tested account registration and login behavior, including incorrect credentials and unregistered email addresses.
 
-I provided existing files and terminal output when needed. I asked for changes to fit the current repository rather than receiving unrelated sample projects.
+**Outcome:** The backend foundation, authentication and audit logging were implemented.
 
-**Development outcome:**
+### Record 5 – Validated Private Document Uploads
 
-Development continued within the existing repository:
+**Date:** 11 December 2026
 
-[TrustVault GitHub Repository](https://github.com/Sadhiya0201/TrustVault)
+**Related commit:** [9f989c1 – Add validated private document uploads](https://github.com/Sadhiya0201/TrustVault/commit/9f989c1)
 
-Git was used to track changes and maintain the development history.
+**Role:** AI development assistant.
 
----
+**Action:** Help implement authenticated document uploads and file validation.
 
-## 7. Updating Existing Code Files
+**Task:** Add document upload handling, file validation, private storage and document metadata handling.
 
-**My prompt:**
+**Context and files:** Backend upload middleware, upload routes, storage integration and database operations.
 
-Before modifying an existing file, understand its complete contents. Give me the complete updated file so I can replace the old one. Explain what changed, why it changed, and how existing functionality is preserved.
+**AI response:** Assisted with upload middleware, file validation, private storage integration and database handling.
 
-**How I refined the request:**
+**What needed review and what the user did:** The validation approach and claimed supported file formats needed to match the actual implementation. The user reviewed the extension and MIME-type configuration, asked how file content was checked, and performed manual upload tests. Untested formats were not treated as successful.
 
-I specifically requested complete file replacements instead of disconnected code snippets. This made it easier for me to apply changes without accidentally placing code in the wrong location.
+**Verification:** Tested file uploads through the application. Further format-specific results are recorded in `THREATS.md`.
 
-**Development approach:**
+**Outcome:** Validated private document upload functionality was implemented.
 
-I used the updated files to modify the existing application while checking for errors after each change.
+### Record 6 – Document Listing, Viewing and Downloads
 
----
+**Date:** 11 December 2026
 
-## 8. Understanding Code Line by Line
+**Related commit:** [ddb5549 – Add secure document listing and downloads](https://github.com/Sadhiya0201/TrustVault/commit/ddb5549)
 
-**My prompt:**
+**Role:** AI development assistant.
 
-Explain this code line by line in simple language. Explain the imports, variables, functions, conditions, middleware, database queries, API routes, and responses. Tell me why each important section is required.
+**Action:** Help implement protected document access.
 
-**How I refined the request:**
+**Task:** Add document listing, viewing and downloading while checking ownership and sharing permissions.
 
-When I did not understand a particular line or concept, I asked additional questions about its purpose and how it works with the other files.
+**Context and files:** Document routes, authentication middleware, database records and private storage retrieval.
 
-**Expected outcome:**
+**AI response:** Assisted with document retrieval routes and backend authorization checks.
 
-I wanted to understand the implementation rather than blindly copy code generated by AI.
+**What needed review and what the user did:** Hiding or displaying a document in the frontend alone would not establish secure access control. The user focused on checking that authorization was performed by the backend and asked for explanations of the authorization flow.
 
----
+**Verification:** Tested document access using different accounts and API requests. The completed authorization results are recorded in `THREATS.md`.
 
-## 9. Debugging and Correcting Errors
+**Outcome:** Protected document listing, viewing and downloading functionality was implemented.
 
-**My prompt:**
+### Record 7 – Administrator Dashboard and Support Features
 
-I am getting this error. Examine the actual terminal output and related code. Explain the reason for the error and provide the correct solution. Tell me which file needs to change and how I can check whether it is fixed.
+**Date:** 11 December 2026
 
-**How I refined the request:**
+**Related commit:** [362c671 – Add admin dashboard and support features](https://github.com/Sadhiya0201/TrustVault/commit/362c671)
 
-I shared actual PowerShell output and error messages. After applying a correction, I reported whether an error remained before continuing.
+**Role:** AI development assistant.
 
-**Development approach:**
+**Action:** Help implement administrative and support-related functionality.
 
-I used an error-driven debugging process:
+**Task:** Add administrator dashboard and support features while protecting restricted actions.
 
-1. Run the relevant command or application.
-2. Read the actual error message.
-3. Identify the related code.
-4. Apply the proposed correction.
-5. Run the command again and inspect the result.
+**Context and files:** Administrator-related frontend and backend routes, role authorization and support functionality.
 
----
+**AI response:** Assisted with the implementation and organization of administrator and support features.
 
-## 10. Reviewing Application Security
+**What needed review and what the user did:** Administrative operations needed to remain restricted to authorized roles. The user reviewed role-based access behavior and tested whether normal users could access restricted administrator operations.
 
-**My prompt:**
+**Verification:** Tested administrator and support authorization using normal-user access attempts and API requests.
 
-Act as a security reviewer for TrustVault. Examine authentication, authorization, session handling, document access, file uploads, database queries, and audit logging. Identify possible weaknesses and explain the protections needed.
+**Outcome:** Administrator dashboard and support functionality were added, with the tested authorization checks passing.
 
-**How I refined the request:**
+### Record 8 – Production Database Connection
 
-I asked for explanations of why a security measure was necessary and how it should be enforced by the backend. I did not want security claims based only on frontend controls or hidden buttons.
+**Date:** 11 December 2026
 
-**Development outcome:**
+**Related commit:** [48d1ed8 – Support Neon database connection in production](https://github.com/Sadhiya0201/TrustVault/commit/48d1ed8)
 
-Security considerations were addressed in areas including authentication, role checks, private document storage, permission checks, file validation, and audit records.
+**Role:** AI development assistant and troubleshooting helper.
 
----
+**Action:** Help investigate and correct the production database connection.
 
-## 11. Testing Individual Features
+**Task:** Resolve the database connection issue affecting production deployment.
 
-**My prompt:**
+**Context and files:** Backend database connection configuration and production environment.
 
-Explain how I can test this feature. Include successful requests, invalid inputs, unauthorized requests, and other important cases. Tell me the expected results so I can compare them with the actual API responses and database records.
+**AI response:** Assisted with reviewing the PostgreSQL connection configuration and the production database connection requirements.
 
-**How I refined the request:**
+**What needed review and what the user did:** A successful local database connection could not establish that the production database was working. The user reviewed the deployment configuration and checked the production connection separately.
 
-I asked for practical testing steps and expected outcomes so that I could run the requests and share the actual results before proceeding.
+**Verification:** Checked the production database health after the configuration change.
 
-**Development approach:**
+**Outcome:** Production database connection support was corrected.
 
-I used API responses, terminal output, and PostgreSQL records as evidence when checking implemented functionality.
+## 4. User Review and Development Decisions
 
----
+AI-generated suggestions were not accepted automatically.
 
-## 12. Reviewing and Cross-Checking AI Responses
+During development, the user:
 
-**My prompt:**
+- Questioned and rejected unsuitable technology-stack suggestions before selecting the project stack.
+- Asked for explanations of unfamiliar technologies and code.
+- Reviewed authentication and authorization behavior.
+- Tested document access using different user accounts.
+- Used API requests to check security behavior.
+- Reviewed file upload validation and actual supported extensions.
+- Corrected documentation when it did not match the application's actual behavior.
+- Distinguished successful upload from successful file viewing.
+- Kept rejected or untested file formats separate from accepted formats.
+- Requested that security documentation report actual test results rather than assumed results.
 
-Review your previous answer again. Check whether the suggested code actually meets the requirements. Identify missing or incorrect parts and explain how I can verify the implementation independently.
+## 5. Testing and Verification Approach
 
-**How I refined the request:**
+The application was checked through manual application testing, account-based testing, API requests, database and storage observations, and audit-chain verification.
 
-I questioned suggestions when they did not match my requirements or the existing application. I asked for corrections rather than accepting every generated answer immediately.
+Examples of recorded verification include:
 
-**Development approach:**
+- Incorrect-password and unregistered-email login attempts.
+- Login rate limiting configured for 20 requests per 15 minutes.
+- Unauthorized document access through API requests.
+- Sharing and permission authorization.
+- Access revocation using previously known document references.
+- Document deletion and storage cleanup scenarios.
+- Private storage access protection.
+- File integrity checks.
+- SQL injection testing.
+- Administrator and support authorization.
+- Logout, old-session reuse and expired-session document access.
+- Audit-chain verification of 382 existing records.
+- Manual file upload tests.
 
-I treated AI responses as development assistance, not as proof that the implementation was correct. I used code inspection, application behavior, documentation, and actual test results to check suggestions.
+The actual outcomes and remaining investigations are documented in `THREATS.md`.
 
----
+## 6. Development Commit References
 
-## 13. Implementing Secure Document Uploads
+The following commits are associated with the documented development work:
 
-**My prompt:**
+| Commit                                                              | Date        | Development work                              |
+| ------------------------------------------------------------------- | ----------- | --------------------------------------------- |
+| [4b2e607](https://github.com/Sadhiya0201/TrustVault/commit/4b2e607) | 10 Dec 2026 | Initial AI prompts and security threat model  |
+| [9bb8ed9](https://github.com/Sadhiya0201/TrustVault/commit/9bb8ed9) | 10 Dec 2026 | Backend dependencies and secure storage setup |
+| [fa2afb2](https://github.com/Sadhiya0201/TrustVault/commit/fa2afb2) | 10 Dec 2026 | Removal of vulnerable development dependency  |
+| [c6b89c8](https://github.com/Sadhiya0201/TrustVault/commit/c6b89c8) | 11 Dec 2026 | Backend foundation and audit logging          |
+| [9f989c1](https://github.com/Sadhiya0201/TrustVault/commit/9f989c1) | 11 Dec 2026 | Validated private document uploads            |
+| [ddb5549](https://github.com/Sadhiya0201/TrustVault/commit/ddb5549) | 11 Dec 2026 | Secure document listing and downloads         |
+| [362c671](https://github.com/Sadhiya0201/TrustVault/commit/362c671) | 11 Dec 2026 | Administrator dashboard and support features  |
+| [48d1ed8](https://github.com/Sadhiya0201/TrustVault/commit/48d1ed8) | 11 Dec 2026 | Production database connection support        |
 
-Help me implement secure document uploads. Only authenticated users should be able to upload files. Support PDF, JPEG, and PNG. Validate the file type and content, restrict the file size, store documents privately, and save document information in PostgreSQL. Explain the implementation and how to test it.
+## 7. Responsible Use of AI
 
-**How I refined the request:**
+AI assistance was used to support development and learning. It was not treated as a replacement for testing or developer review.
 
-I asked for additional explanations about file validation, private storage, generated storage names, database metadata, and the security checks performed during upload.
+The user reviewed suggestions, questioned unsuitable approaches, checked application behavior and corrected documentation when it did not reflect the actual implementation.
 
-**Code changes and implementation outcome:**
-
-The upload implementation includes:
-
-- Authentication before upload.
-- PDF, JPEG, and PNG validation.
-- File size restrictions.
-- Content and MIME-type checks.
-- Sanitized original filenames and generated storage keys.
-- Private file storage.
-- SHA-256 file hashing.
-- Document metadata stored in PostgreSQL.
-- Audit logging for upload activity.
-
-The integrity concept can be represented as:
-
-\[
-H(F*{\text{uploaded}})=H*{\text{stored}}
-\]
-
-Here, \(H\) represents the SHA-256 hash and \(F\) represents the file. Comparing the calculated hash with the stored hash helps identify changes to file content.
-
----
-
-## 14. Implementing Document Listing, Viewing, and Downloading
-
-**My prompt:**
-
-Help me implement document listing, viewing, and downloading. Users should only access documents they own or documents shared with them according to their permissions. The backend must check access before returning document content. Also verify file integrity and record the activity.
-
-**How I refined the request:**
-
-I asked for backend permission checks rather than relying on frontend visibility. I also wanted the application to verify the stored document before returning its content.
-
-**Code changes and implementation outcome:**
-
-The document routes include:
-
-- Listing documents belonging to the authenticated user.
-- Listing documents shared with the current user.
-- Checking ownership and sharing permissions.
-- Verifying the storage key and file location.
-- Checking file size and SHA-256 integrity.
-- Returning document content for viewing or downloading.
-- Recording document access in the audit log.
-
----
-
-## 15. Implementing Document Sharing and Revocation
-
-**My prompt:**
-
-Implement document sharing so the owner can share a document with another registered user using their email address. I need two permission types: view and download. The owner should also be able to revoke access. Check ownership and permissions in the backend and record sharing and revocation activities.
-
-**How I refined the request:**
-
-I asked for clear permission checks and explanations of what each permission allows. I also wanted revocation to affect future access requests rather than simply hiding the shared document in the frontend.
-
-**Code changes and implementation outcome:**
-
-The backend includes:
-
-- Sharing documents with registered users.
-- View and download permission types.
-- Ownership checks before sharing.
-- Permission creation in PostgreSQL.
-- Permission revocation by the owner.
-- Audit records for sharing and revocation.
-- Permission checks during document access requests.
-
-During later testing, I verified that deleting a shared document revokes its active sharing permissions. A recipient who previously had view access could no longer view the deleted document, and the sharing activity showed the permission as revoked. This verifies deletion-triggered revocation; it does not mean that every possible sharing and revocation scenario has been tested.
-
----
-
-## 16. Creating a Separate Administrator Dashboard
-
-**My prompt:**
-
-Create a separate administrator dashboard. I do not want the administrator to see the normal user dashboard. Include overview statistics, users, documents, sharing activity, audit logs, and support tickets. Protect administrator APIs using authentication and administrator-role checks.
-
-**How I refined the request:**
-
-After reviewing the dashboard, I asked for changes because the administrator interface should behave like an administration area rather than a normal user dashboard. I requested a separate administrator view and backend protection.
-
-**Code changes and implementation outcome:**
-
-The application includes a separate administrator interface and protected administrator API routes.
-
-The administrator functionality includes:
-
-- Overview statistics.
-- User information.
-- Document metadata.
-- Sharing activity.
-- Audit logs.
-- Support ticket administration.
-
-The backend uses authentication and administrator-role middleware to protect these routes.
-
----
-
-## 17. Implementing the Support Ticket System
-
-**My prompt:**
-
-Implement a support system where users can create tickets, select a category, view their tickets, and send messages. Administrators should be able to view and manage support tickets and update their status. Make sure users cannot access other users' tickets.
-
-**How I refined the request:**
-
-I asked for ownership checks and administrator permissions to be handled by the backend. I also wanted ticket messages and status changes to be recorded.
-
-**Code changes and implementation outcome:**
-
-The support functionality includes:
-
-- Ticket creation.
-- Ticket categories.
-- Ticket listing and viewing.
-- Support messages.
-- Ticket status updates.
-- User ownership checks.
-- Administrator access.
-- Audit logging.
-
----
-
-## 18. Improving the Application Through Follow-up Requests
-
-**My prompt:**
-
-Review the current implementation and help me improve it based on the actual behavior of the application. Do not assume the previous implementation is correct. Explain what needs to change, provide the complete updated file when modifying an existing file, and wait for my output before moving forward.
-
-**How I used AI during this process:**
-
-I did not treat the first generated answer as the final solution. During development, I:
-
-1. Asked for explanations when I did not understand a technology or code section.
-2. Shared existing code before requesting modifications.
-3. Reported errors using actual terminal output.
-4. Requested corrections when the suggested implementation did not match my requirements.
-5. Asked for complete updated files to avoid incomplete modifications.
-6. Checked application behavior after making changes.
-7. Asked for security reviews and additional permission checks.
-
-**Overall development approach:**
-
-AI was used as a coding assistant, learning resource, debugging assistant, and security reviewer. I reviewed the suggestions, requested changes when necessary, and used the actual application and available test results to evaluate the implementation.
-
-The purpose of using AI was not simply to generate code, but to understand the development process and improve the application step by step.
+Only work supported by the development history and available verification results is recorded here. Prompt descriptions are summaries where the exact original wording is not available.

@@ -1,165 +1,264 @@
-﻿# TrustVault
+﻿# TrustVault – Secure Document Management and Sharing
 
-TrustVault is a full-stack document management and sharing application. Users can upload documents, manage their files, share them with registered users, and control access to shared documents. The application also includes an administrator dashboard, support tickets, and audit logging.
+TrustVault is a secure document management and sharing application. It allows users to upload, view, download, and share documents with controlled permissions. It also includes administrator features, support tickets, and audit logging.
 
-## Project Links
+## Live Application
 
-- **Live application:** https://trust-vault-sigma-rosy.vercel.app/
-- **Backend API:** https://trustvault-api-lvdl.onrender.com
-- **GitHub repository:** https://github.com/Sadhiya0201/TrustVault
-
-The application is deployed online. Reviewers can access the live application through a web browser without installing the project or running it from a terminal.
+- **Frontend:** https://trust-vault-sigma-rosy.vercel.app/
+- **Backend:** https://trustvault-api-lvdl.onrender.com
+- **GitHub Repository:** https://github.com/Sadhiya0201/TrustVault
 
 ## Features
 
-### User accounts and authentication
+### 1. User Authentication
 
 - User registration and login.
-- Password hashing with bcrypt.
+- Password hashing using bcrypt.
 - Session-based authentication.
-- Role-based access for users and administrators.
+- PostgreSQL-backed session storage.
 - Login rate limiting.
+- Generic login error messages to avoid revealing whether an email address is registered.
+- Secure logout and session handling.
 
-### Document management
+### 2. Document Management
 
-- Upload support for multiple document formats.
-- Maximum upload size: 10 MB per file.
-- Validate file types and file content.
-- View and download documents when access is permitted.
-- Manage uploaded documents.
-- Delete documents through an owner-authorized process.
+- Upload documents to private storage.
+- View and download authorized documents.
+- View documents owned by the logged-in user.
+- Access documents shared with the user.
+- Validate uploaded file types and sizes.
+- Calculate SHA-256 hashes to support file-integrity verification.
+- Delete documents with authorization checks.
 
-**Supported file formats:**
+### 3. Document Sharing
 
-| Category      | Formats                        |
+- Share documents with other registered users.
+- Set view-only or download permissions.
+- Change sharing permissions.
+- Revoke document access.
+- Check permissions on the server before allowing document access.
+
+### 4. Administrator Features
+
+- Administrator dashboard.
+- Administrative document and user management features.
+- Access restrictions for administrative operations.
+- Audit records for relevant administrative actions.
+
+### 5. Support System
+
+- Submit support tickets.
+- View support-related information.
+- Restrict support operations according to user roles.
+
+### 6. Audit Logging
+
+- Record important application activities.
+- Maintain audit records for document and sharing operations.
+- Verify audit-log hash-chain integrity.
+- Include relevant security events in the audit trail.
+
+## Supported File Formats
+
+The application currently has validation support configured for the following file extensions:
+
+| Category      | Configured formats             |
 | ------------- | ------------------------------ |
 | Documents     | PDF, TXT, RTF, DOCX, ODT       |
 | Spreadsheets  | CSV, XLSX, ODS                 |
 | Presentations | PPTX, ODP                      |
-| Images        | JPEG, JPG, PNG, GIF, WEBP, BMP |
+| Images        | JPG, JPEG, PNG, GIF, WEBP, BMP |
 | Archives      | ZIP, 7Z, RAR                   |
 | Data files    | JSON, XML                      |
 
-### Document viewing
+**Maximum upload size:** 10 MB per file.
 
-- Integrated multi-format document viewer.
-- View supported documents within the application.
-- Support for PDF, text, office documents, spreadsheets, presentations, images, and archive files.
-- Archive viewing using browser-side archive processing.
+The application checks file extensions, MIME types, and file content where applicable. Some formats still require additional testing. Configured support does not mean every listed format has passed manual testing.
 
-### Document sharing
+### Manual Upload Testing Status
 
-- Share documents with registered users by email.
-- Grant view or download permissions.
-- Revoke sharing permissions.
-- Track sharing activity.
-- Revoke active shares when a document is deleted.
+The following results are based on the manual upload tests performed so far.
 
-### Administration and support
+| Result                        | Formats                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------- |
+| Accepted                      | PDF, TXT, DOCX, ODT, CSV, XLSX, PPTX, JPEG, PNG, GIF, WEBP, BMP, ZIP, JSON, XML |
+| Rejected during testing       | RTF, ODS, ODP                                                                   |
+| Further verification required | JPG, valid 7Z and RAR archives                                                  |
 
-- Separate administrator dashboard.
-- Administrator authentication and access control.
-- Support ticket management.
-- Audit records for important application actions.
+ZIP upload was accepted. However, browsing the ZIP contents and opening individual files inside it is not yet straightforward.
 
-### Audit and security
-
-- Record important application activities.
-- Verify audit records and audit-chain integrity.
-- Use server-side authorization checks for protected operations.
-- Store uploaded documents in private cloud storage.
+These results are testing observations, not a claim that all supported formats have been fully verified.
 
 ## Technology Stack
 
-| Area                        | Technologies                                                     |
-| --------------------------- | ---------------------------------------------------------------- |
-| Frontend                    | React, JavaScript, CSS                                           |
-| Frontend tooling            | Vite                                                             |
-| Backend                     | Node.js, Express.js                                              |
-| Database                    | PostgreSQL                                                       |
-| Database connectivity       | pg                                                               |
-| File storage                | Supabase Storage                                                 |
-| Authentication              | bcrypt, express-session                                          |
-| Session storage             | PostgreSQL, connect-pg-simple                                    |
-| Security                    | Helmet, express-rate-limit, file-type                            |
-| File handling               | Multer                                                           |
-| Other backend packages      | cors, dotenv, @supabase/supabase-js                              |
-| Frontend document libraries | PDF.js, JSZip, Papa Parse, SheetJS, and other document libraries |
-| Version control             | Git and GitHub                                                   |
-| Deployment                  | Vercel and Render                                                |
+### Frontend
+
+- React.js
+- JavaScript
+- CSS
+- Vite
+
+### Backend
+
+- Node.js
+- Express.js
+- PostgreSQL
+- `pg`
+- `bcrypt`
+- `express-session`
+- `connect-pg-simple`
+- Multer
+
+### Storage and Security
+
+- Supabase Storage
+- `file-type`
+- `fflate`
+- `express-rate-limit`
+- Helmet
+- dotenv
+- CORS
+
+### Database and Deployment
+
+- Neon PostgreSQL
+- Render
+- Vercel
 
 ## Application Architecture
 
-TrustVault has three main parts:
+TrustVault uses a React frontend and an Express.js backend.
 
-1. **React frontend:** Provides the interface for authentication, document management, sharing, support, and administration.
-2. **Express backend:** Handles API requests, authentication, authorization, file operations, and audit events.
-3. **PostgreSQL and Supabase Storage:** PostgreSQL stores application data and sessions. Supabase Storage stores uploaded document objects.
+1. Users interact with the React frontend.
+2. The frontend sends requests to the Express backend.
+3. The backend authenticates users and checks their permissions.
+4. PostgreSQL stores user, document, sharing, session, and audit information.
+5. Uploaded files are stored in a private Supabase Storage bucket.
+6. The backend checks authorization before providing access to documents.
 
-Uploaded files are stored in the private Supabase Storage bucket named `trustvault-documents`. The backend uses server-side Supabase credentials to perform storage operations.
+The frontend is not trusted to enforce document permissions. Authorization checks are performed by the backend.
 
-## Project Structure
+## Security Approach
 
-```text
-TrustVault/
-├── client/
-│   ├── public/
-│   │   └── libarchive/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── AdminDashboard.jsx
-│   │   ├── AdminDashboard.css
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── DocumentViewer.jsx
-│   │   ├── DocumentViewer.css
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
-│
-├── server/
-│   ├── src/
-│   │   ├── middleware/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── db.js
-│   │   ├── server.js
-│   │   ├── test-audit.js
-│   │   ├── test-db.js
-│   │   └── verify-audit.js
-│   └── package.json
-│
-├── docs/
-├── PROMPTS.md
-├── THREATS.md
-├── README.md
-└── .gitignore
+TrustVault includes several security measures:
+
+- Passwords are hashed using bcrypt.
+- User sessions are stored in PostgreSQL.
+- Protected routes require authentication.
+- Role-based authorization restricts administrative operations.
+- Document ownership and sharing permissions are checked on the server.
+- Revoked permissions are checked before document access.
+- Private storage is used for uploaded documents.
+- File uploads have size and content-validation checks.
+- SHA-256 hashes support document-integrity verification.
+- Audit logging records important application activities.
+- Login requests are rate-limited.
+
+Security testing and additional verification are documented in [THREATS.md](THREATS.md).
+
+## Local Setup
+
+### Requirements
+
+Install the following before running the project:
+
+- Node.js
+- npm
+- PostgreSQL, or access to the configured database
+- Access to the configured Supabase Storage project
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Sadhiya0201/TrustVault.git
+cd TrustVault
 ```
 
-## Deployment
+### 2. Set up the backend
 
-- **Frontend:** Deployed on Vercel.
-- **Backend:** Deployed on Render.
-- **Database:** PostgreSQL production database.
-- **Document storage:** Private Supabase Storage bucket.
+Open a terminal and run:
 
-The frontend communicates with the deployed backend through the `/api` routes.
+```bash
+cd server
+npm install
+```
 
-## Accessing the Application
+Create your environment file:
 
-To review the deployed application:
+```powershell
+copy .env.example .env
+```
 
-1. Open the [TrustVault live application](https://trust-vault-sigma-rosy.vercel.app/).
-2. Register or log in with an authorized account.
-3. Explore the available document management and sharing features.
-4. Use an authorized administrator account to access the administrator dashboard.
+Add the required database, session, storage, and application configuration values to `server/.env`.
 
-An internet connection and a modern web browser are required. The live application does not require reviewers to install Node.js, configure a database, or run terminal commands.
+Start the backend from the `server` directory:
 
-**Note:** The backend runs on a free hosting instance and may take some time to respond after a period of inactivity.
+```bash
+npm run dev
+```
 
-## Security and Development Documentation
+The backend is configured to run on port `5000`.
 
-- `THREATS.md` documents identified security threats, mitigations, and verification details.
-- `PROMPTS.md` records the actual AI prompts and responses used during project development.
+### 3. Set up the frontend
+
+Open a separate terminal from the project root and run:
+
+```bash
+cd client
+npm install
+```
+
+Start the frontend from the `client` directory:
+
+```bash
+npm run dev
+```
+
+The frontend development server uses port `5173`.
+
+### 4. Create a production build
+
+From the `client` directory, run:
+
+```bash
+npm run build
+```
+
+This creates the production frontend build.
+
+### 5. Open the application
+
+Open the frontend development URL in your browser:
+
+```text
+http://localhost:5173
+```
+
+Make sure the backend is running before testing application features that require the API.
+
+## Project Documentation
+
+- [THREATS.md](THREATS.md) – Security threat model, implemented protections, verification results, and pending security testing.
+- [PROMPTS.md](PROMPTS.md) – AI development prompt history, responses, user reviews, and related development outcomes.
+
+## Testing Status
+
+Manual testing has been performed for authentication, document access, sharing permissions, permission revocation, document deletion, administrator and support authorization, SQL injection handling, private storage access, session handling, and audit-log verification.
+
+The audit verifier successfully checked 382 audit records during the recorded verification. This does not establish protection against every possible privileged database modification or deletion.
+
+A complete automated test suite has not yet been configured. The current `npm test` script is a placeholder.
+
+Further testing is documented in `THREATS.md`, including archive handling, production security configuration, backup and recovery, and performance testing.
+
+## Project Status
+
+TrustVault is deployed and its main application features have been implemented. Security testing and additional verification are ongoing.
+
+The documentation distinguishes implemented features, completed tests, and work that still requires verification.
+
+## Author
+
+**Dudekula Sadhiya**
+
+B.Tech – Computer Science and Engineering
