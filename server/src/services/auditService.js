@@ -17,6 +17,7 @@ const VALID_ACTIONS = [
   "support_document_view",
   "admin_access_revoke",
   "admin_recovery",
+  "delete",
 ];
 
 // Validate that details contains only JSON-compatible values.

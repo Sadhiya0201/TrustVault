@@ -1,11 +1,44 @@
-﻿import multer from "multer";
+﻿
+import multer from "multer";
 
-// Initial MIME-type filter.
-// The actual file signature will also be checked by the upload route.
+// MIME types accepted by the document upload route.
 const allowedMimeTypes = new Set([
+  // Documents
   "application/pdf",
+  "text/plain",
+  "application/rtf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.oasis.opendocument.text",
+
+  // Spreadsheets
+  "text/csv",
+  "application/csv",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.oasis.opendocument.spreadsheet",
+
+  // Presentations
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.oasis.opendocument.presentation",
+
+  // Images
   "image/jpeg",
   "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+
+  // Archives
+  "application/zip",
+  "application/x-zip-compressed",
+  "application/x-7z-compressed",
+  "application/vnd.rar",
+  "application/x-rar-compressed",
+
+  // Data files
+  "application/json",
+  "text/json",
+  "application/xml",
+  "text/xml",
 ]);
 
 const upload = multer({
@@ -21,7 +54,7 @@ const upload = multer({
   fileFilter(req, file, callback) {
     if (!allowedMimeTypes.has(file.mimetype)) {
       const error = new Error(
-        "Only PDF, JPEG and PNG files are allowed."
+        "This file format is not supported. Please upload a supported document, spreadsheet, presentation, image, archive or data file."
       );
 
       error.code = "UNSUPPORTED_FILE_TYPE";

@@ -150,24 +150,24 @@ An attacker may upload unsupported files, misleading file extensions, or content
 
 **Threat:**
 
-An attacker may try to access a document directly through a predictable storage path or a publicly accessible URL.
+An attacker may try to access a document directly through a predictable storage key or a publicly accessible URL, bypassing the application's authentication and permission checks.
 
 **Implemented protections:**
 
-- Documents are stored in a private server-side storage directory.
-- Generated UUID-based storage keys are used.
-- The backend validates storage keys and file extensions.
-- The backend resolves the requested storage path and checks that it remains inside the private storage directory.
-- Documents are returned through authenticated API endpoints.
+- Documents are stored in the private Supabase Storage bucket named `trustvault-documents`.
+- Generated UUID-based storage keys are used instead of relying on original filenames.
+- The backend uses server-side Supabase credentials to perform storage operations.
+- Document retrieval is handled through protected backend API endpoints.
+- The backend checks authentication, ownership, and sharing permissions before returning document content.
 
 **Verification steps:**
 
-1. Upload a document.
-2. Inspect its stored location on the server.
-3. Try accessing the file through a public frontend URL.
-4. Try requesting the document through its protected API without authentication.
-5. Confirm that direct public access is not available and protected access requires authorization.
-
+1. Upload a document using an authenticated account.
+2. Confirm that the document is stored in the private Supabase bucket.
+3. Attempt to access the stored object without going through the application's authorized backend route.
+4. Request the document API without authentication.
+5. Try accessing a document belonging to another user without a sharing permission.
+6. Confirm that unauthorized access is denied.
 ### 3.7 Document Tampering
 
 **Threat:**
@@ -185,7 +185,7 @@ A stored document may be modified or corrupted after upload. Returning modified 
 The integrity check can be represented as:
 
 \[
-H(F*{\text{current}})=H(F*{\text{stored}})
+H(F_{\text{current}})=H(F_{\text{stored}})
 \]
 
 Where \(H\) represents SHA-256 and \(F\) represents the document content.
@@ -326,15 +326,62 @@ A normal user may try to view administrative audit records or information about 
 4. Log in as an administrator.
 5. Request the audit logs and verify the returned records.
 
-## 4. Additional Security Considerations
+### 3.14 Unauthorized or Unsafe Document Deletion
 
+**Threat:**
+
+An unauthorized user may attempt to delete another user's document. An incomplete deletion process could also leave a document accessible after deletion, preserve active sharing permissions, or remove the file without recording the action.
+
+**Implemented protections:**
+
+- Only the document owner can initiate document deletion.
+- The backend checks document ownership while locking the relevant database row.
+- The document is marked as `deletion_pending` before storage cleanup.
+- Active sharing permissions are revoked during the deletion process.
+- A deletion audit event records the action, original filename, deletion status, and number of revoked permissions.
+- The database transaction is committed before the Supabase Storage object is removed.
+- After successful storage cleanup, the document status is updated to `deleted`.
+- Documents marked `deletion_pending` or `deleted` are excluded from active document listings.
+- If storage cleanup fails, the document remains pending and inaccessible so cleanup can be retried.
+- The implementation avoids creating duplicate deletion audit events during a cleanup retry.
+
+**Verification performed:**
+
+1. Deleted a temporary document (Doc15) using its owner account.
+2. Confirmed that it no longer appeared in the active document listing or could be viewed.
+3. Confirmed that its database status became `deleted`.
+4. Confirmed that its Supabase Storage object was absent.
+5. Confirmed that a deletion audit event was recorded.
+6. Attempted deletion without the required ownership. The request returned `404`, and the original document remained intact.
+7. Deleted a shared document (Doc16) using its owner account.
+8. Confirmed that the recipient could no longer view the document.
+9. Confirmed that the sharing activity showed the permission as revoked.
+10. Confirmed that the administrator audit log recorded the deletion event with `revokedShareCount: 1`.
+
+These tests verify the tested deletion and deletion-triggered permission-revocation scenarios. They do not establish that every possible failure, retry, or concurrent-deletion scenario has been tested.
+
+## 4. Additional Security Considerations
 The following areas require attention during deployment and further security testing.
 
 ### 4.1 Production CORS Configuration
 
-The current backend CORS configuration allows the local frontend origin.
+The current backend CORS configuration allows the local Vite frontend origin:
 
-Before deployment, the allowed origin must be updated to the actual deployed frontend domain. Credentials must remain correctly configured for session-based authentication.
+`http://localhost:5173`
+
+Credentials are enabled so that cookie-based session authentication can work across the configured frontend and backend origins.
+
+The deployed frontend uses:
+
+`https://trust-vault-sigma-rosy.vercel.app`
+
+The production backend must explicitly allow the deployed frontend origin instead of relying only on the local development origin. The allowed origin and credential settings must be configured consistently and verified with actual production API requests.
+
+The frontend uses `/api` as its API base path. Production routing must ensure that these requests reach the deployed backend at:
+
+`https://trustvault-api-lvdl.onrender.com`
+
+The local Vite development proxy does not automatically configure production routing.
 
 ### 4.2 Secure Production Cookies
 
@@ -362,41 +409,51 @@ Because the application uses cookie-based sessions, CSRF protection should be ev
 
 ### 4.7 Audit Log Integrity
 
-Audit records include previous-hash and entry-hash fields. Further verification should confirm that the hash calculation and validation process detects unauthorized changes and that audit records cannot be silently modified by unauthorized users.
+Audit records include previous-hash and entry-hash fields. The audit-chain verification script was run successfully and verified 382 records:
 
+- Legacy-format records: 1
+- Numeric canonical records: 1
+- String canonical records: 380
+- Total verified records: 382
+
+The successful verification confirms that the current verifier accepted all 382 records. Further testing is still needed to confirm that unauthorized database-level modifications are detected and that audit records cannot be silently modified by unauthorized users.
 ## 5. Security Verification Summary
 
-| Security area         | Protection implemented                          | Further verification             |
-| --------------------- | ----------------------------------------------- | -------------------------------- |
-| Authentication        | bcrypt password hashing and session-based login | Negative login and session tests |
-| Authorization         | Authentication and role checks                  | Cross-account access tests       |
-| Document sharing      | Owner checks and permission records             | Separate-account sharing tests   |
-| Permission revocation | Current permission checks                       | Access-after-revocation tests    |
-| File uploads          | File type, content, and size validation         | Invalid and oversized file tests |
-| Private storage       | Server-side storage and generated keys          | Direct-access tests              |
-| File integrity        | SHA-256 and size verification                   | Controlled tampering test        |
-| Database security     | Parameterized queries                           | Input security tests             |
-| Administrator access  | Administrator middleware                        | Normal-user access-denial test   |
-| Support tickets       | Ownership and role checks                       | Cross-user ticket tests          |
-| Session security      | Regeneration, HttpOnly, logout                  | Session reuse tests              |
-| Login protection      | Rate limiting                                   | Rate-limit test                  |
-| Audit logging         | Activity records and hash fields                | Audit integrity validation       |
+| Security area | Protection implemented | Verification status / remaining work |
+| --- | --- | --- |
+| Authentication | bcrypt password hashing and session-based login | Negative login and session tests remain |
+| Authorization | Authentication and role checks | Additional cross-account access tests remain |
+| Document sharing | Owner checks and permission records | Separate-account sharing tests remain |
+| Permission revocation | Current permission checks and deletion-triggered revocation | Deletion-triggered revocation verified; manual revocation tests remain |
+| Document deletion | Owner checks, pending state, permission revocation, and audit logging | Doc15 and Doc16 deletion scenarios verified |
+| File uploads | File type, content, and size validation | Invalid and oversized file tests remain |
+| Private storage | Private Supabase bucket, server-side storage access, and generated keys | Direct-access security tests remain |
+| File integrity | SHA-256 and size verification | Controlled tampering test remains |
+| Database security | Parameterized queries | Additional input security tests remain |
+| Administrator access | Administrator middleware | Normal-user access-denial test remains |
+| Support tickets | Ownership and role checks | Cross-user ticket tests remain |
+| Session security | Session regeneration and HttpOnly cookie configuration | Session reuse and logout invalidation tests remain |
+| Login protection | Rate limiting | Rate-limit test remains |
+| Audit logging | Activity records, hash fields, and audit-chain verifier | 382 records verified; adversarial database modification tests remain |
 
 ## 6. Current Limitations and Remaining Work
 
 The following tasks should be completed before treating the application as production-ready:
 
-1. Complete end-to-end permission tests using separate user accounts.
-2. Verify that revoked users cannot make new document access requests.
+1. Complete end-to-end document-sharing tests using separate user accounts.
+2. Test the normal manual permission-revocation flow and verify that recipients cannot access documents afterward.
 3. Test file tampering in a controlled environment.
 4. Complete administrator and support-ticket authorization tests.
-5. Verify session invalidation after logout.
-6. Configure production CORS using the deployed frontend origin.
-7. Configure and test production HTTPS and secure cookies.
-8. Evaluate CSRF protection for cookie-based authentication.
-9. Test file handling under larger files and concurrent requests.
-10. Verify audit-log integrity and database backup restoration.
+5. Verify session invalidation after logout and test session reuse.
+6. Configure and verify production CORS for the deployed frontend and confirm production API routing.
+7. Verify production HTTPS and secure session-cookie behavior.
+8. Evaluate and implement appropriate CSRF protection for cookie-based authentication.
+9. Test file handling with larger documents and concurrent requests.
+10. Configure database and private storage backups and test restoration.
+11. Test whether unauthorized database-level changes to audit records are detected and prevented.
+12. Configure a complete automated test suite; the current `npm test` script is still a placeholder.
 
+The successful audit-chain verification and deletion tests do not replace these remaining security and deployment checks.
 ## 7. Conclusion
 
 TrustVault includes security controls for authentication, authorization, document uploads, private storage, sharing permissions, administrator access, and audit logging.

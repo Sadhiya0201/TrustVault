@@ -1,0 +1,385 @@
+
+.document-viewer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(5px);
+}
+
+.document-viewer-window {
+  width: min(1200px, 100%);
+  height: min(900px, 94vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #f5f7fb;
+  border: 1px solid #e5eaf2;
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+}
+
+.document-viewer-header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 22px;
+  background: #ffffff;
+  border-bottom: 1px solid #e7ebf2;
+}
+
+.document-viewer-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #4169e1;
+}
+
+.document-viewer-title > div {
+  min-width: 0;
+}
+
+.document-viewer-title h2 {
+  margin: 0;
+  color: #1e293b;
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.document-viewer-title span {
+  display: block;
+  margin-top: 4px;
+  color: #8792a5;
+  font-size: 12px;
+}
+
+.document-viewer-close {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 10px;
+  background: #f1f4fa;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.document-viewer-close:hover {
+  background: #feecec;
+  color: #dc2626;
+}
+
+.document-viewer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+}
+
+.viewer-message {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #64748b;
+  text-align: center;
+}
+
+.viewer-message p {
+  max-width: 480px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.viewer-error {
+  color: #dc5252;
+}
+
+.viewer-spinner {
+  animation: viewer-spin 1s linear infinite;
+  color: #4169e1;
+}
+
+@keyframes viewer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Text, JSON, XML and RTF */
+
+.viewer-text-content {
+  min-height: 100%;
+  margin: 0;
+  padding: 24px;
+  overflow: auto;
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #273449;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Images */
+
+.viewer-image-container {
+  width: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.viewer-image-container img {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+}
+
+/* PDF */
+
+.viewer-pdf-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.viewer-page-count {
+  align-self: flex-start;
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.viewer-pdf-page {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  border: 1px solid #e5eaf2;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+}
+
+.viewer-pdf-page canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* DOCX and ODT */
+
+.viewer-docx-container {
+  min-height: 100%;
+  overflow: auto;
+  padding: 20px;
+  border-radius: 10px;
+  background: #e9edf4;
+}
+
+.viewer-docx-container > * {
+  max-width: 100%;
+}
+
+/* PPTX and ODP */
+
+.viewer-presentation-container {
+  min-height: 400px;
+  overflow: hidden;
+  border: 1px solid #e5eaf2;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+/* Spreadsheet */
+
+.viewer-spreadsheet {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.viewer-sheet-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 12px;
+  border-bottom: 1px solid #e5eaf2;
+  background: #f8faff;
+}
+
+.viewer-sheet-tabs button {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border: 1px solid #e1e7f0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.viewer-sheet-tabs button.active {
+  border-color: #4169e1;
+  background: #4169e1;
+  color: #ffffff;
+}
+
+.viewer-table-wrapper {
+  max-width: 100%;
+  max-height: 65vh;
+  overflow: auto;
+}
+
+.viewer-table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #334155;
+  font-size: 12px;
+}
+
+.viewer-table-wrapper td {
+  min-width: 90px;
+  max-width: 300px;
+  padding: 10px 12px;
+  border: 1px solid #e8edf4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.viewer-table-wrapper tr:first-child td {
+  background: #f1f5ff;
+  color: #263b70;
+  font-weight: 700;
+}
+
+.viewer-notice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px;
+  padding: 11px 14px;
+  border: 1px solid #dbe6ff;
+  border-radius: 8px;
+  background: #f0f5ff;
+  color: #4663a6;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Archives */
+
+.viewer-archive {
+  overflow: hidden;
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.viewer-archive-list {
+  max-height: 65vh;
+  overflow: auto;
+  padding: 8px 16px;
+}
+
+.viewer-archive-item {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #edf0f5;
+  color: #475569;
+  font-size: 13px;
+}
+
+.viewer-archive-item:last-child {
+  border-bottom: none;
+}
+
+.viewer-archive-item > svg {
+  flex-shrink: 0;
+  color: #4169e1;
+}
+
+.viewer-archive-item span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.viewer-archive-item small {
+  flex-shrink: 0;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+  .document-viewer-overlay {
+    padding: 0;
+  }
+
+  .document-viewer-window {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border: none;
+    border-radius: 0;
+  }
+
+  .document-viewer-header {
+    min-height: 68px;
+    padding: 12px 15px;
+  }
+
+  .document-viewer-title h2 {
+    font-size: 14px;
+  }
+
+  .document-viewer-body {
+    padding: 12px;
+  }
+
+  .viewer-text-content {
+    padding: 15px;
+    font-size: 12px;
+  }
+
+  .viewer-docx-container {
+    padding: 8px;
+  }
+
+  .viewer-table-wrapper {
+    max-height: 70vh;
+  }
+}

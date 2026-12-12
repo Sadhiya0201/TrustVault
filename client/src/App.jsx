@@ -1,13 +1,14 @@
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ShieldCheck, FileText, Files, Users, Upload, Download,
-  Share2, Trash2, LogOut, Menu, X, Search, Plus,
+  Share2, Trash2, UserMinus, LogOut, Menu, X, Search, Plus,
   LockKeyhole, Mail, Eye, EyeOff, FileImage, RefreshCw,
   CheckCircle2, AlertCircle, ChevronRight, FolderOpen,
   LifeBuoy, MessageCircle, Send, ArrowLeft,
 } from "lucide-react";
 import AdminDashboard from "./AdminDashboard";
+const DocumentViewer = lazy(() => import("./DocumentViewer"));
 
 const API = "/api";
 const ADMIN_EMAIL = "trustvault.admin@gmail.com";
@@ -254,6 +255,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [activePage, setActivePage] = useState("documents");
+  const [activeDocument, setActiveDocument] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [sharedDocuments, setSharedDocuments] = useState([]);
   const [loadingDocuments, setLoadingDocuments] = useState(false);
@@ -266,6 +268,7 @@ function App() {
 
   const [shareDocument, setShareDocument] = useState(null);
   const [shareEmail, setShareEmail] = useState("");
+  const [shareEmailError, setShareEmailError] = useState("");
   const [sharePermission, setSharePermission] = useState("view");
   const [sharing, setSharing] = useState(false);
 
@@ -470,38 +473,8 @@ function App() {
     }
   }
 
-  async function handleView(document) {
-    const viewerWindow = window.open("about:blank", "_blank");
-
-    if (!viewerWindow) {
-      showNotice(
-        "Your browser blocked the new tab. Please allow pop-ups for this site.",
-        "error"
-      );
-      return;
-    }
-
-    viewerWindow.opener = null;
-
-    try {
-      const response = await apiRequest(
-        `/documents/${document.id}/view`
-      );
-
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
-
-      if (viewerWindow.closed) {
-        URL.revokeObjectURL(objectUrl);
-        return;
-      }
-
-      viewerWindow.location.href = objectUrl;
-      showNotice("Document opened in a new tab.");
-    } catch (err) {
-      if (!viewerWindow.closed) viewerWindow.close();
-      showNotice(err.message, "error");
-    }
+  function handleView(document) {
+    setActiveDocument(document);
   }
 
   async function handleDownload(document) {
@@ -532,6 +505,7 @@ function App() {
 
     if (!shareDocument) return;
 
+    setShareEmailError("");
     setSharing(true);
 
     try {
@@ -549,12 +523,17 @@ function App() {
 
       setShareDocument(null);
       setShareEmail("");
+      setShareEmailError("");
       setSharePermission("view");
 
       showNotice("Document shared successfully.");
       await loadSharingHistory();
     } catch (err) {
-      showNotice(err.message, "error");
+      if (err.message === "Recipient account not found.") {
+        setShareEmailError("This email address is not registered with TrustVault. Please check the email address.");
+      } else {
+        showNotice(err.message, "error");
+      }
     } finally {
       setSharing(false);
     }
@@ -580,6 +559,29 @@ function App() {
       await Promise.all([
         loadSharingHistory(),
         loadDocuments(),
+      ]);
+    } catch (err) {
+      showNotice(err.message, "error");
+    }
+  }
+
+  async function handleDelete(document) {
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete "${document.original_filename}"? This will also revoke shared access.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await apiRequest(`/documents/${document.id}`, {
+        method: "DELETE",
+      });
+
+      showNotice("Document deleted successfully.");
+
+      await Promise.all([
+        loadDocuments(),
+        loadSharingHistory(),
       ]);
     } catch (err) {
       showNotice(err.message, "error");
@@ -909,6 +911,7 @@ function App() {
                 onView={handleView}
                 onDownload={handleDownload}
                 onShare={(document) => setShareDocument(document)}
+                onDelete={handleDelete}
                 showShare
               />
             </>
@@ -934,7 +937,7 @@ function App() {
               <div className="card-heading">
                 <div>
                   <h2>Upload a document</h2>
-                  <p>Supported formats: PDF, JPEG and PNG. Maximum size: 10 MB.</p>
+                  <p>Supported formats: PDF, TXT, RTF, DOCX, ODT, CSV, XLSX, ODS, PPTX, ODP, JPEG, PNG, GIF, WEBP, BMP, ZIP, 7Z, RAR, JSON and XML. Maximum size: 10 MB.</p>
                 </div>
               </div>
 
@@ -942,7 +945,7 @@ function App() {
                 <label className="upload-dropzone">
                   <input
                     type="file"
-                    accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                    accept=".pdf,.txt,.rtf,.docx,.odt,.csv,.xlsx,.ods,.pptx,.odp,.jpg,.jpeg,.png,.gif,.webp,.bmp,.zip,.7z,.rar,.json,.xml"
                     onChange={(event) =>
                       setUploadFile(event.target.files?.[0] || null)
                     }
@@ -1103,7 +1106,7 @@ function App() {
                                   aria-label={`Revoke access for ${share.recipientEmail}`}
                                   onClick={() => handleRevoke(share)}
                                 >
-                                  <Trash2 size={15} />
+                                  <UserMinus size={15} />
                                 </button>
                               )}
                             </div>
@@ -1416,11 +1419,19 @@ function App() {
                   <input
                     type="email"
                     value={shareEmail}
-                    onChange={(event) => setShareEmail(event.target.value)}
+                    onChange={(event) => {
+                      setShareEmail(event.target.value);
+                      setShareEmailError("");
+                    }}
                     placeholder="recipient@example.com"
                     required
                   />
                 </div>
+                {shareEmailError && (
+                  <p className="field-error" role="alert">
+                    {shareEmailError}
+                  </p>
+                )}
               </label>
 
               <label className="field">
@@ -1457,6 +1468,15 @@ function App() {
             </form>
           </section>
         </div>
+      )}
+
+      {activeDocument && (
+        <Suspense fallback={<div>Loading document viewer...</div>}>
+          <DocumentViewer
+            document={activeDocument}
+            onClose={() => setActiveDocument(null)}
+          />
+        </Suspense>
       )}
     </div>
   );
@@ -1521,6 +1541,7 @@ function DocumentPanel({
   onView,
   onDownload,
   onShare,
+  onDelete,
   showShare,
   shared,
 }) {
@@ -1656,6 +1677,17 @@ function DocumentPanel({
                             onClick={() => onShare(document)}
                           >
                             <Share2 size={16} />
+                          </button>
+                        )}
+
+                        {!shared && onDelete && (
+                          <button
+                            className="table-action danger-action"
+                            title="Delete"
+                            aria-label={`Delete ${document.original_filename}`}
+                            onClick={() => onDelete(document)}
+                          >
+                            <Trash2 size={16} />
                           </button>
                         )}
                       </div>

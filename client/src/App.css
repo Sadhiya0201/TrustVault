@@ -788,18 +788,6 @@ button:disabled {
   margin-top: 22px;
 }
 
-.upload-security {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 25px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
-  color: #7d899c;
-  font-size: 11px;
-  line-height: 1.7;
-}
-
 /* Forms */
 
 .field {
@@ -813,6 +801,17 @@ button:disabled {
   color: #46536a;
   font-size: 12px;
   font-weight: 600;
+}
+
+.field-error {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .field input,
@@ -1110,18 +1109,60 @@ button:disabled {
   font-size: 10px;
 }
 
+/* Email input alignment fix */
 .input-with-icon {
-  display: flex;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-rows: minmax(43px, auto);
   align-items: center;
-  gap: 10px;
-  padding-left: 12px;
+  column-gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
   border: 1px solid #dfe5ee;
   border-radius: 8px;
+  background: #fff;
   color: #8b96a7;
+  box-sizing: border-box;
+}
+
+.input-with-icon:focus-within {
+  border-color: #829bf0;
+  box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.09);
+}
+
+.input-with-icon > svg {
+  grid-column: 1;
+  grid-row: 1;
+  position: static;
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  justify-self: center;
 }
 
 .input-with-icon input {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  margin: 0;
+  padding: 11px 0;
   border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: #29374b;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.input-with-icon input:focus {
+  border: 0;
+  outline: none;
   box-shadow: none;
 }
 

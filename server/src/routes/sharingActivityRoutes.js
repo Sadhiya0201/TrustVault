@@ -26,7 +26,7 @@ router.get("/", requireAuth, async (req, res) => {
       LEFT JOIN users recipient
         ON recipient.id::text = al.details->>'recipientId'
       WHERE al.actor_id = $1
-        AND al.action IN ('share', 'revoke')
+        AND al.action IN ('share', 'revoke', 'delete')
         AND al.document_id IS NOT NULL
       ORDER BY al.occurred_at ASC, al.id ASC
       `,
@@ -42,13 +42,33 @@ router.get("/", requireAuth, async (req, res) => {
           ? row.details
           : {};
 
+      const documentId = String(row.document_id);
+
+      // A document deletion revokes every active share
+      // belonging to that document.
+      if (row.action === "delete") {
+        for (const [key, shares] of activeShares.entries()) {
+          if (key.startsWith(`${documentId}:`)) {
+            while (shares.length > 0) {
+              const share = shares.pop();
+
+              if (share.status === "active") {
+                share.revokedAt = row.occurred_at;
+                share.status = "revoked";
+              }
+            }
+          }
+        }
+
+        continue;
+      }
+
       const recipientId = String(details.recipientId || "");
 
       if (!recipientId) {
         continue;
       }
 
-      const documentId = String(row.document_id);
       const key = `${documentId}:${recipientId}`;
 
       if (row.action === "share") {

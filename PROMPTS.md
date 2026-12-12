@@ -306,7 +306,7 @@ The backend includes:
 - Audit records for sharing and revocation.
 - Permission checks during document access requests.
 
-End-to-end verification using separate accounts, including access after revocation, remains a separate testing requirement.
+During later testing, I verified that deleting a shared document revokes its active sharing permissions. A recipient who previously had view access could no longer view the deleted document, and the sharing activity showed the permission as revoked. This verifies deletion-triggered revocation; it does not mean that every possible sharing and revocation scenario has been tested.
 
 ---
 
