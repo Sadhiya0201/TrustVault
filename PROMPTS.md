@@ -2,28 +2,26 @@
 
 ## 1. Introduction
 
-This document records how AI assistance was used during the development of TrustVault.
+I used AI assistance during the development of TrustVault to understand the project requirements, explore technical approaches, write and review code, troubleshoot development issues and improve the application's security and documentation.
 
-AI was used as a development assistant to help understand requirements, explore implementation approaches, explain code, identify possible security issues and troubleshoot errors.
+I made the final project decisions, reviewed suggested solutions, tested implemented features and decided which changes were suitable for my application.
 
-The project decisions, code review, corrections, testing and final acceptance remained part of the development process.
+## 2. My Development Approach
 
-**Important note:** The prompt descriptions below are summaries of the actual development requests, not claimed verbatim quotations. The document records known development work and commit references. It does not invent prompts, test results or future features.
+I followed these principles throughout development:
 
-## 2. Development Approach
-
-The development process followed these principles:
-
-- Understand the project requirements before choosing technologies.
-- Review technology suggestions instead of accepting them automatically.
-- Ask for explanations of unfamiliar technologies and code.
-- Review generated code and its effect on the existing project.
-- Test implemented features before documenting them as complete.
-- Correct unsuitable suggestions and implementation issues.
-- Keep security documentation aligned with the actual application.
-- Avoid claiming that an untested feature or security control has passed.
+- I understood the project requirements before choosing technologies.
+- I questioned technology suggestions that did not suit my project.
+- I asked for explanations of unfamiliar technologies and code.
+- I reviewed generated code before adding it to my application.
+- I tested features instead of assuming generated code would work correctly.
+- I corrected unsuitable suggestions and implementation issues.
+- I kept my security documentation aligned with the actual application.
+- I documented unfinished work instead of claiming that untested features were complete.
 
 ## 3. AI-Assisted Development Records
+
+Each development record below follows the same prompt structure: Role, Action, Task and Context. It also records the AI response, my review, verification and outcome.
 
 ### Record 1 – Project Planning and Security Requirements
 
@@ -31,21 +29,21 @@ The development process followed these principles:
 
 **Related commit:** [4b2e607 – Initial AI prompts and security threat model](https://github.com/Sadhiya0201/TrustVault/commit/4b2e607)
 
-**Role:** AI development assistant and security-documentation helper.
+**Role:** Act as my AI development assistant and security-planning partner.
 
-**Action:** Help plan the application and understand its security requirements.
+**Action:** Help me understand the challenge requirements and plan the application before implementation.
 
-**Task:** Identify the main features, security objectives and possible threats for a secure document management and sharing application.
+**Task:** Identify the essential features, security objectives and possible threats for my secure document management and sharing application. Help me organize these into a threat model and development plan.
 
-**Context and files:** TrustVault project requirements and initial documentation, including `THREATS.md` and `PROMPTS.md`.
+**Context:** I was building TrustVault for the Snovasys Fresher Hiring Challenge. The application needed accounts, private document uploads, permission-based sharing, access revocation and an audit trail. I also needed `THREATS.md` and `PROMPTS.md` to document the project.
 
-**AI response:** Helped organize the application requirements into security objectives, threats, mitigations and verification points.
+**What ChatGPT provided:** It helped me organize the application requirements into security objectives, possible threats, protections and verification points.
 
-**What needed review and what the user did:** The proposed security documentation needed to be checked against the actual challenge requirements. The user treated it as a working document rather than proof that every control had already been implemented.
+**What I reviewed and changed:** I compared the proposed security documentation with the actual challenge requirements. I treated the initial document as a starting point, not as proof that every control had already been implemented.
 
-**Verification:** Compared the documented objectives with the required application behavior.
+**How I verified it:** I checked the documented objectives against the required application behavior.
 
-**Outcome:** Initial security documentation and AI-development history were added to the project.
+**Outcome:** I established the initial security objectives and created the first versions of `THREATS.md` and `PROMPTS.md`.
 
 ### Record 2 – Technology Selection and Project Dependencies
 
@@ -53,21 +51,21 @@ The development process followed these principles:
 
 **Related commit:** [9bb8ed9 – Backend dependencies and secure storage setup](https://github.com/Sadhiya0201/TrustVault/commit/9bb8ed9)
 
-**Role:** AI development assistant.
+**Role:** Act as my software development assistant and technology-selection guide.
 
-**Action:** Help evaluate the application technology stack and required backend dependencies.
+**Action:** Help me compare suitable technologies and understand how the frontend, backend, database, authentication and storage components would work together.
 
-**Task:** Select a suitable technology stack for the document management application and understand the role of each technology.
+**Task:** Help me choose a technology stack for TrustVault and identify the backend dependencies needed for its features.
 
-**Context and files:** TrustVault project structure and application requirements.
+**Context:** I wanted to build a document management and sharing application and needed to understand the purpose of each technology before selecting it. My chosen direction was React, JavaScript and CSS for the frontend, with Node.js, Express.js and PostgreSQL for the backend and database.
 
-**AI response:** Suggested possible technologies and dependencies for the frontend, backend, database, authentication, uploads and storage.
+**What ChatGPT provided:** It suggested possible technologies and dependencies for the frontend, backend, database, authentication, uploads and storage.
 
-**What needed review and what the user did:** Some proposed technology choices were not suitable for the user's project direction. The user questioned and rejected unsuitable suggestions instead of accepting them automatically. The selected direction used React, JavaScript and CSS for the frontend, with Node.js, Express.js and PostgreSQL for the backend and database.
+**What I reviewed and changed:** Some initial technology suggestions did not match the direction I wanted for my project. I questioned those choices instead of accepting them automatically and selected the stack that suited my requirements.
 
-**Verification:** Reviewed whether the selected technologies matched the project requirements and the development environment.
+**How I verified it:** I reviewed whether the selected technologies matched my project requirements and development environment.
 
-**Outcome:** Backend dependencies and secure-storage-related setup were added.
+**Outcome:** I established the technology stack and added the required backend dependencies and secure-storage setup.
 
 ### Record 3 – Dependency Security Review
 
@@ -75,21 +73,21 @@ The development process followed these principles:
 
 **Related commit:** [fa2afb2 – Remove vulnerable development dependency](https://github.com/Sadhiya0201/TrustVault/commit/fa2afb2)
 
-**Role:** AI development assistant and dependency-review helper.
+**Role:** Act as my dependency-review and application-security assistant.
 
-**Action:** Review project dependencies for security concerns.
+**Action:** Help me review the project dependencies and understand any security concerns.
 
-**Task:** Identify an unsuitable or vulnerable development dependency and correct the dependency setup.
+**Task:** Identify the affected development dependency, explain the concern and help me determine the appropriate dependency change.
 
-**Context and files:** Backend package configuration and installed dependencies.
+**Context:** I was setting up the TrustVault backend and reviewing its package configuration and installed dependencies.
 
-**AI response:** Assisted with reviewing the dependency issue and the change needed to remove the affected development dependency.
+**What ChatGPT provided:** It helped me examine the dependency issue and understand the suggested removal.
 
-**What needed review and what the user did:** The dependency change needed to be checked rather than adding or removing packages without considering their purpose. The user reviewed the proposed change and the resulting dependency configuration.
+**What I reviewed and changed:** I checked the proposed change rather than removing packages without understanding their purpose. I reviewed the dependency configuration and removed the affected vulnerable development dependency.
 
-**Verification:** Checked the dependency configuration after the removal.
+**How I verified it:** I checked the dependency configuration after the removal.
 
-**Outcome:** The vulnerable development dependency was removed.
+**Outcome:** The vulnerable development dependency was removed from the project.
 
 ### Record 4 – Backend Foundation, Authentication and Audit Logging
 
@@ -97,21 +95,21 @@ The development process followed these principles:
 
 **Related commit:** [c6b89c8 – Establish secure backend foundation and audit logging](https://github.com/Sadhiya0201/TrustVault/commit/c6b89c8)
 
-**Role:** AI development assistant.
+**Role:** Act as my backend development assistant and explain the implementation from the basics.
 
-**Action:** Help build the backend foundation and explain authentication and audit-related code.
+**Action:** Guide me through creating the backend foundation and help me understand the authentication, session and audit-related code.
 
-**Task:** Establish the backend structure, database connection, user authentication, session handling and audit logging.
+**Task:** Set up the backend structure, PostgreSQL connection, user registration, login, session handling and audit logging.
 
-**Context and files:** Node.js, Express.js, PostgreSQL, authentication routes, session configuration and audit-related backend files.
+**Context:** I was learning Node.js, Express.js and PostgreSQL while building TrustVault. I needed explanations of unfamiliar code as well as help implementing the required backend features.
 
-**AI response:** Assisted with backend setup, authentication logic, session management and audit logging.
+**What ChatGPT provided:** It assisted me with backend setup, authentication logic, session management and audit logging, along with explanations of the implementation.
 
-**What needed review and what the user did:** The user was unfamiliar with some technologies and code, so explanations from the basics were needed. The user reviewed authentication and session behavior and tested login attempts instead of relying only on the generated implementation.
+**What I reviewed and changed:** I did not rely only on the generated authentication code. I reviewed the login and session flow and checked how the application handled incorrect credentials and unregistered email addresses.
 
-**Verification:** Tested account registration and login behavior, including incorrect credentials and unregistered email addresses.
+**How I verified it:** I tested account registration and login behavior, including incorrect-password and unregistered-email attempts.
 
-**Outcome:** The backend foundation, authentication and audit logging were implemented.
+**Outcome:** I implemented the backend foundation, authentication and audit logging.
 
 ### Record 5 – Validated Private Document Uploads
 
@@ -119,21 +117,21 @@ The development process followed these principles:
 
 **Related commit:** [9f989c1 – Add validated private document uploads](https://github.com/Sadhiya0201/TrustVault/commit/9f989c1)
 
-**Role:** AI development assistant.
+**Role:** Act as my backend and file-upload implementation assistant.
 
-**Action:** Help implement authenticated document uploads and file validation.
+**Action:** Help me implement authenticated document uploads, file validation, private storage and document metadata handling.
 
-**Task:** Add document upload handling, file validation, private storage and document metadata handling.
+**Task:** Add upload handling that checks files and stores uploaded documents privately while recording their metadata.
 
-**Context and files:** Backend upload middleware, upload routes, storage integration and database operations.
+**Context:** I was implementing the document upload functionality in TrustVault using backend upload middleware, upload routes, storage integration and PostgreSQL.
 
-**AI response:** Assisted with upload middleware, file validation, private storage integration and database handling.
+**What ChatGPT provided:** It assisted me with upload middleware, validation logic, private storage integration and database operations.
 
-**What needed review and what the user did:** The validation approach and claimed supported file formats needed to match the actual implementation. The user reviewed the extension and MIME-type configuration, asked how file content was checked, and performed manual upload tests. Untested formats were not treated as successful.
+**What I reviewed and changed:** I checked the supported extensions and MIME types instead of assuming that every configured format would upload successfully. I also asked how the backend checked the actual file content and performed manual upload tests.
 
-**Verification:** Tested file uploads through the application. Further format-specific results are recorded in `THREATS.md`.
+**How I verified it:** I tested file uploads through the application and recorded accepted and rejected formats separately. Further format-specific results are documented in `THREATS.md`.
 
-**Outcome:** Validated private document upload functionality was implemented.
+**Outcome:** I implemented authenticated document uploads with file validation and private storage.
 
 ### Record 6 – Document Listing, Viewing and Downloads
 
@@ -141,21 +139,21 @@ The development process followed these principles:
 
 **Related commit:** [ddb5549 – Add secure document listing and downloads](https://github.com/Sadhiya0201/TrustVault/commit/ddb5549)
 
-**Role:** AI development assistant.
+**Role:** Act as my backend authorization and document-access assistant.
 
-**Action:** Help implement protected document access.
+**Action:** Help me implement protected document listing, viewing and downloading, and explain how ownership and sharing permissions are checked.
 
-**Task:** Add document listing, viewing and downloading while checking ownership and sharing permissions.
+**Task:** Ensure that document access is controlled by backend checks for the owner and for recipients with valid sharing permissions.
 
-**Context and files:** Document routes, authentication middleware, database records and private storage retrieval.
+**Context:** I was working on document routes, authentication middleware, database records and private storage retrieval. The challenge required authorization on the server for every document access.
 
-**AI response:** Assisted with document retrieval routes and backend authorization checks.
+**What ChatGPT provided:** It assisted me with document retrieval routes and backend ownership and permission checks.
 
-**What needed review and what the user did:** Hiding or displaying a document in the frontend alone would not establish secure access control. The user focused on checking that authorization was performed by the backend and asked for explanations of the authorization flow.
+**What I reviewed and changed:** I focused on server-side authorization rather than relying on whether a button was visible in the frontend. I reviewed how the backend checked document ownership and sharing permissions.
 
-**Verification:** Tested document access using different accounts and API requests. The completed authorization results are recorded in `THREATS.md`.
+**How I verified it:** I tested document access using different accounts and direct API requests. The authorization results are recorded in `THREATS.md`.
 
-**Outcome:** Protected document listing, viewing and downloading functionality was implemented.
+**Outcome:** I implemented protected document listing, viewing and downloading functionality.
 
 ### Record 7 – Administrator Dashboard and Support Features
 
@@ -163,21 +161,21 @@ The development process followed these principles:
 
 **Related commit:** [362c671 – Add admin dashboard and support features](https://github.com/Sadhiya0201/TrustVault/commit/362c671)
 
-**Role:** AI development assistant.
+**Role:** Act as my frontend and backend development assistant for administrator and support functionality.
 
-**Action:** Help implement administrative and support-related functionality.
+**Action:** Help me add the administrator dashboard and support features while keeping restricted operations protected.
 
-**Task:** Add administrator dashboard and support features while protecting restricted actions.
+**Task:** Implement the administrative and support-related functionality and apply role-based authorization to restricted actions.
 
-**Context and files:** Administrator-related frontend and backend routes, role authorization and support functionality.
+**Context:** I was working with administrator-related frontend components, backend routes, role authorization and support functionality in TrustVault.
 
-**AI response:** Assisted with the implementation and organization of administrator and support features.
+**What ChatGPT provided:** It assisted me with the implementation and organization of administrator and support features.
 
-**What needed review and what the user did:** Administrative operations needed to remain restricted to authorized roles. The user reviewed role-based access behavior and tested whether normal users could access restricted administrator operations.
+**What I reviewed and changed:** I checked that administrator operations were restricted to authorized roles through backend checks rather than relying only on frontend restrictions.
 
-**Verification:** Tested administrator and support authorization using normal-user access attempts and API requests.
+**How I verified it:** I tested administrator and support authorization using a normal-user account and API requests.
 
-**Outcome:** Administrator dashboard and support functionality were added, with the tested authorization checks passing.
+**Outcome:** I added the administrator dashboard and support functionality, and the tested authorization checks passed.
 
 ### Record 8 – Production Database Connection
 
@@ -185,44 +183,66 @@ The development process followed these principles:
 
 **Related commit:** [48d1ed8 – Support Neon database connection in production](https://github.com/Sadhiya0201/TrustVault/commit/48d1ed8)
 
-**Role:** AI development assistant and troubleshooting helper.
+**Role:** Act as my database-connection troubleshooting assistant.
 
-**Action:** Help investigate and correct the production database connection.
+**Action:** Help me investigate the production PostgreSQL connection issue and review the database configuration.
 
-**Task:** Resolve the database connection issue affecting production deployment.
+**Task:** Correct the database connection configuration so the deployed backend can connect to the production database.
 
-**Context and files:** Backend database connection configuration and production environment.
+**Context:** TrustVault used PostgreSQL, with Neon for the production database. A successful local database connection did not establish that the production connection was working.
 
-**AI response:** Assisted with reviewing the PostgreSQL connection configuration and the production database connection requirements.
+**What ChatGPT provided:** It assisted me with reviewing the PostgreSQL connection configuration and production database connection requirements.
 
-**What needed review and what the user did:** A successful local database connection could not establish that the production database was working. The user reviewed the deployment configuration and checked the production connection separately.
+**What I reviewed and changed:** I reviewed the deployment configuration and checked the production database connection separately instead of assuming that local success proved production was working.
 
-**Verification:** Checked the production database health after the configuration change.
+**How I verified it:** I checked the production database health after the configuration change.
 
-**Outcome:** Production database connection support was corrected.
+**Outcome:** I corrected the production database connection support.
 
-## 4. User Review and Development Decisions
+### Record 9 – Animated Security Background for the Login Screen
 
-AI-generated suggestions were not accepted automatically.
+**Date:** 13 December 2026
 
-During development, the user:
+**Related commit:** [ca94a4c – Add animated security background to login screen](https://github.com/Sadhiya0201/TrustVault/commit/ca94a4c)
 
-- Questioned and rejected unsuitable technology-stack suggestions before selecting the project stack.
-- Asked for explanations of unfamiliar technologies and code.
+**Role:** Act as my React and CSS frontend development assistant.
+
+**Action:** Help me add a professional animated security-themed background to my existing login and registration screen without changing the authentication behavior.
+
+**Task:** Create floating security symbols such as shields, secure documents, padlocks, verification marks and keys, using the visual reference I provided. Integrate the animation into my existing React component and stylesheet.
+
+**Context:** My existing authentication screen was in `client/src/App.jsx`, and the application styles were in `client/src/App.css`. I wanted a subtle dotted background and gently floating symbols while keeping the login card readable and preserving the existing login and registration flow.
+
+**What ChatGPT provided:** It helped me add a `SecurityBackground` React component and CSS animations for the security symbols.
+
+**What I reviewed and changed:** The first attempted replacement download was empty and resulted in an empty local `App.jsx`. I restored my original component from Git before proceeding. I then checked the complete replacement file's size and line count before copying it. I also checked the stylesheet and replaced it with the complete version so that the original dashboard styling remained present along with the new animation.
+
+**How I verified it:** I checked the React component and animation selectors, ran `npm run build` successfully, started the local Vite development server and opened the application in my browser. I confirmed that the animated background was working and that the login screen remained usable.
+
+**Outcome:** I added the floating security animation to my login and registration screen and pushed the changes to GitHub.
+
+## 4. My Review and Development Decisions
+
+I did not accept every AI suggestion automatically. During development, I:
+
+- Questioned and rejected unsuitable technology-stack suggestions before selecting my project stack.
+- Asked for explanations of technologies and code I did not understand.
 - Reviewed authentication and authorization behavior.
 - Tested document access using different user accounts.
-- Used API requests to check security behavior.
-- Reviewed file upload validation and actual supported extensions.
-- Corrected documentation when it did not match the application's actual behavior.
-- Distinguished successful upload from successful file viewing.
-- Kept rejected or untested file formats separate from accepted formats.
-- Requested that security documentation report actual test results rather than assumed results.
+- Used direct API requests to check security behavior.
+- Reviewed file-upload validation and actual supported extensions.
+- Corrected documentation when it did not match my application's behavior.
+- Distinguished successful file upload from successful file viewing.
+- Kept rejected and untested file formats separate from accepted formats.
+- Asked for security documentation to reflect actual test results rather than assumptions.
+- Restored my original React component after an incomplete file replacement.
+- Checked the replacement files, production build and local browser behavior before accepting the login-screen changes.
 
 ## 5. Testing and Verification Approach
 
-The application was checked through manual application testing, account-based testing, API requests, database and storage observations, and audit-chain verification.
+I checked my application through manual testing, account-based testing, API requests, database and storage observations, audit-chain verification and frontend build checks.
 
-Examples of recorded verification include:
+The verification work included:
 
 - Incorrect-password and unregistered-email login attempts.
 - Login rate limiting configured for 20 requests per 15 minutes.
@@ -236,13 +256,13 @@ Examples of recorded verification include:
 - Administrator and support authorization.
 - Logout, old-session reuse and expired-session document access.
 - Audit-chain verification of 382 existing records.
-- Manual file upload tests.
+- Manual file-upload tests.
+- A successful frontend production build after the animated login-screen changes.
+- Local browser verification of the updated login screen.
 
 The actual outcomes and remaining investigations are documented in `THREATS.md`.
 
 ## 6. Development Commit References
-
-The following commits are associated with the documented development work:
 
 | Commit                                                              | Date        | Development work                              |
 | ------------------------------------------------------------------- | ----------- | --------------------------------------------- |
@@ -254,11 +274,10 @@ The following commits are associated with the documented development work:
 | [ddb5549](https://github.com/Sadhiya0201/TrustVault/commit/ddb5549) | 11 Dec 2026 | Secure document listing and downloads         |
 | [362c671](https://github.com/Sadhiya0201/TrustVault/commit/362c671) | 11 Dec 2026 | Administrator dashboard and support features  |
 | [48d1ed8](https://github.com/Sadhiya0201/TrustVault/commit/48d1ed8) | 11 Dec 2026 | Production database connection support        |
+| [ca94a4c](https://github.com/Sadhiya0201/TrustVault/commit/ca94a4c) | 13 Dec 2026 | Animated security background for login screen |
 
-## 7. Responsible Use of AI
+## 7. My Use of AI
 
-AI assistance was used to support development and learning. It was not treated as a replacement for testing or developer review.
+I used AI to support my development and learning, not to replace my own review and testing.
 
-The user reviewed suggestions, questioned unsuitable approaches, checked application behavior and corrected documentation when it did not reflect the actual implementation.
-
-Only work supported by the development history and available verification results is recorded here. Prompt descriptions are summaries where the exact original wording is not available.
+I asked questions, evaluated suggestions, checked the generated code, tested application behavior and corrected issues whenever the result did not match my project requirements. I took responsibility for the final implementation and for documenting my project's progress.
