@@ -1399,3 +1399,299 @@ button:disabled {
     flex-wrap: wrap;
   }
 }
+
+/* Authentication screen and animated security background */
+.auth-page {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 30px 20px 22px;
+  background: #f8fafd;
+}
+
+.security-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #f8fafd;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.35) 0.85px, transparent 0.85px);
+  background-size: 32px 32px;
+}
+
+.security-bg::before {
+  position: absolute;
+  inset: 9% 14%;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 48%;
+  content: "";
+}
+
+.security-bg::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 253, 0.24) 58%, rgba(248, 250, 253, 0.04) 100%);
+  content: "";
+}
+
+.sec-icon {
+  position: absolute;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  opacity: 0.30;
+  stroke-width: 1.7;
+  animation: floatSecurity 12s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.sec-blue { color: #4285f4; }
+.sec-green { color: #34a66a; }
+.sec-yellow { color: #d7a21b; }
+.sec-red { color: #df6262; }
+
+.sec-1 { top: 12%; left: 9%; width: 39px; height: 39px; animation-duration: 11s; }
+.sec-2 { top: 17%; right: 15%; width: 42px; height: 42px; animation-duration: 14s; animation-delay: -3s; }
+.sec-3 { top: 11%; left: 29%; width: 35px; height: 35px; animation-duration: 13s; animation-delay: -5s; }
+.sec-4 { top: 40%; left: 17%; width: 42px; height: 42px; animation-duration: 12s; animation-delay: -2s; }
+.sec-5 { bottom: 18%; left: 12%; width: 37px; height: 37px; animation-duration: 15s; animation-delay: -6s; }
+.sec-6 { bottom: 13%; right: 13%; width: 43px; height: 43px; animation-duration: 12s; animation-delay: -4s; }
+.sec-7 { top: 48%; right: 8%; width: 34px; height: 34px; animation-duration: 14s; animation-delay: -1s; }
+.sec-8 { bottom: 33%; right: 23%; width: 38px; height: 38px; animation-duration: 13s; animation-delay: -7s; }
+.sec-9 { top: 70%; left: 31%; width: 31px; height: 31px; animation-duration: 16s; animation-delay: -2s; }
+.sec-10 { top: 8%; right: 38%; width: 30px; height: 30px; animation-duration: 15s; animation-delay: -8s; }
+
+@keyframes floatSecurity {
+  0% { transform: translate3d(0, 0, 0) rotate(-4deg) scale(0.98); }
+  50% { transform: translate3d(0, -18px, 0) rotate(7deg) scale(1.05); }
+  100% { transform: translate3d(0, 13px, 0) rotate(-5deg) scale(0.96); }
+}
+
+.auth-header,
+.auth-card,
+.auth-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.auth-header {
+  width: min(100%, 430px);
+  margin-bottom: 22px;
+}
+
+.auth-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-header .brand-mark {
+  display: flex;
+  width: 39px;
+  height: 39px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dce7ff;
+  border-radius: 11px;
+  background: #edf3ff;
+  color: #4285f4;
+}
+
+.auth-header .brand > span {
+  color: #253247;
+  font-family: "Manrope", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.45px;
+}
+
+.auth-card {
+  width: min(100%, 430px);
+  padding: 32px 31px 24px;
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 22px 65px rgba(31, 45, 70, 0.13), 0 3px 10px rgba(31, 45, 70, 0.04);
+  backdrop-filter: blur(12px);
+}
+
+.auth-icon {
+  display: flex;
+  width: 54px;
+  height: 54px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 15px;
+  border: 1px solid #dce8ff;
+  border-radius: 16px;
+  background: #eef4ff;
+  color: #4285f4;
+}
+
+.auth-card h1 {
+  margin: 0;
+  color: #202b3c;
+  font-family: "Manrope", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.55px;
+  text-align: center;
+}
+
+.auth-subtitle {
+  margin: 9px 0 24px;
+  color: #7b8799;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.auth-form {
+  margin-top: 18px;
+}
+
+.auth-form .field {
+  margin-bottom: 17px;
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+}
+
+.password-wrap input {
+  padding-right: 46px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #8490a2;
+}
+
+.password-toggle:hover {
+  background: #f1f5ff;
+  color: #4169e1;
+}
+
+.field-hint {
+  display: block;
+  margin-top: 7px;
+  color: #8a96a7;
+  font-size: 10px;
+}
+
+.auth-submit {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 5px;
+  border-radius: 9px;
+}
+
+.auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 22px;
+  color: #7b8799;
+  font-size: 11px;
+}
+
+.auth-switch button {
+  padding: 4px 5px;
+  border: 0;
+  background: transparent;
+  color: #315bd1;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.auth-switch button:hover {
+  text-decoration: underline;
+}
+
+.auth-security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 19px;
+  padding-top: 16px;
+  border-top: 1px solid #edf0f5;
+  color: #7e8a9b;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.auth-security svg {
+  flex: 0 0 auto;
+  color: #34a66a;
+}
+
+.auth-footer {
+  margin-top: 23px;
+  color: #929dae;
+  font-size: 10px;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .auth-page {
+    justify-content: center;
+    padding: 24px 16px 18px;
+  }
+
+  .auth-header {
+    width: min(100%, 430px);
+    margin-bottom: 17px;
+  }
+
+  .auth-card {
+    padding: 27px 21px 22px;
+    border-radius: 17px;
+  }
+
+  .auth-card h1 {
+    font-size: 20px;
+  }
+
+  .sec-icon {
+    width: 30px;
+    height: 30px;
+    opacity: 0.24;
+  }
+
+  .sec-3,
+  .sec-8,
+  .sec-9,
+  .sec-10 {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sec-icon {
+    animation: none;
+  }
+}

@@ -89,6 +89,23 @@ function AlertMessage({ message, type = "success", onClose }) {
   );
 }
 
+function SecurityBackground() {
+  return (
+    <div className="security-bg" aria-hidden="true">
+      <ShieldCheck className="sec-icon sec-blue sec-1" />
+      <FileText className="sec-icon sec-yellow sec-2" />
+      <LockKeyhole className="sec-icon sec-red sec-3" />
+      <CheckCircle2 className="sec-icon sec-green sec-4" />
+      <FileImage className="sec-icon sec-yellow sec-5" />
+      <ShieldCheck className="sec-icon sec-blue sec-6" />
+      <LockKeyhole className="sec-icon sec-red sec-7" />
+      <CheckCircle2 className="sec-icon sec-green sec-8" />
+      <FileText className="sec-icon sec-yellow sec-9" />
+      <ShieldCheck className="sec-icon sec-blue sec-10" />
+    </div>
+  );
+}
+
 function AuthScreen({ onAuthenticated }) {
   const [mode, setMode] = useState("login");
   const [fullName, setFullName] = useState("");
@@ -128,6 +145,7 @@ function AuthScreen({ onAuthenticated }) {
 
   return (
     <main className="auth-page">
+      <SecurityBackground />
       <header className="auth-header">
         <Brand />
       </header>
